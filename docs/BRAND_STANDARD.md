@@ -7,6 +7,7 @@
 - Public brand: **XPeX Agents AI**
 - Descriptor: **Agent Engineering · Intelligent Operations · Evidence-Driven Systems**
 - Brand promise: **Build. Connect. Operate. Prove.**
+- Institutional line: **ONE COMPANY. MULTIPLE INTELLIGENT SYSTEMS. ONE IDENTITY.**
 - Positioning: We build, integrate and operate intelligent agents and connected systems, with evidence and human governance.
 
 ## Architecture and product naming
