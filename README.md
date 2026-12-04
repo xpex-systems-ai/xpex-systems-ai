@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/xpex-systems-ai-hero.svg" alt="XPeX Agents AI — Build. Connect. Operate. Prove." width="100%" />
+<img src="assets/xpex-agents-ai-hero.svg" alt="XPeX Agents AI — Build. Connect. Operate. Prove." width="100%" />
 
 # XPeX Agents AI
 
