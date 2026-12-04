@@ -2,6 +2,8 @@
 
 ## Build. Connect. Operate. Prove.
 
+**ONE COMPANY. MULTIPLE INTELLIGENT SYSTEMS. ONE IDENTITY.**
+
 A XPeX Agents AI existe para transformar inteligência artificial em sistemas que possam ser usados, auditados, conectados, operados e provados.
 
 Nós não acreditamos em uma empresa de IA sustentada apenas por demos, prompts ou promessas. Acreditamos em sistemas reais: código versionado, infraestrutura observável, agentes com responsabilidade definida, evidências verificáveis, produtos com propósito comercial e decisões humanas nos pontos críticos.
