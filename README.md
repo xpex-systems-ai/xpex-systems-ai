@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/xpex-systems-ai-hero.svg" alt="XPeX Systems AI — Intelligence that can operate and prove it" width="100%" />
+<img src="assets/xpex-systems-ai-hero.svg" alt="XPeX Agents AI — Build. Connect. Operate. Prove." width="100%" />
 
-# XPeX Systems AI
+# XPeX Agents AI
 
-### AI Systems · Agents · Company Intelligence
+### Agent Engineering · Intelligent Operations · Evidence-Driven Systems
 
 [![Governance](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/governance-validation.yml/badge.svg)](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/governance-validation.yml)
 [![Enterprise Control Plane](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/enterprise-control-plane-validation.yml/badge.svg)](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/enterprise-control-plane-validation.yml)
@@ -24,7 +24,7 @@
 
 **Build. Connect. Operate. Prove.**
 
-An AI-native systems company building an evidence-driven control plane for intelligent software, autonomous agents, infrastructure and enterprise operations.
+An AI-native agent engineering company building, integrating and operating intelligent agents, connected systems and evidence-driven enterprise workflows.
 
 [Neural Workforce Manifesto](NEURAL_WORKFORCE_MANIFESTO.md) · [Enterprise Agent API](docs/ENTERPRISE_AGENT_API.md) · [Global Launch Radar](docs/GLOBAL_LAUNCH_PLAYBOOK.md) · [Accelerator Pack](docs/ACCELERATOR_APPLICATION_PACK.md) · [Portfolio](docs/PORTFOLIO.md) · [Flagship Cases](docs/FLAGSHIP_CASES.md) · [GX Evidence Concierge](docs/GX_PUBLIC_AGENT.md) · [GX Knowledge Plane](docs/GX_KNOWLEDGE_PLANE.md) · [System Intelligence](site/public/data/system-intelligence-v1.json) · [Media Evidence](docs/MEDIA_EVIDENCE_TRIAGE.md) · [Demo Readiness](docs/DEMO_READINESS.md) · [Public Launch](docs/PUBLIC_LAUNCH_CHECKLIST.md) · [Founder Profile](docs/FOUNDER_PROFILE.md) · [Showcase](docs/SHOWCASE.md) · [Verified Systems](systems/README.md) · [Enterprise Control Plane](docs/ENTERPRISE_CONTROL_PLANE.md) · [Admission Gates](docs/SYSTEM_ADMISSION_GATES.md) · [Trust Center](docs/TRUST_CENTER.md) · [Architecture](docs/ARCHITECTURE.md) · [Agents](docs/AGENTS.md) · [Assurance](docs/ASSURANCE.md) · [Status](STATUS.md)
 
@@ -71,7 +71,7 @@ Current flagship/demo work is centered on **XPeX Systems Command, GXEON Wallet C
 
 ## What XPeX is
 
-XPeX Systems AI is building a unified control plane for modern AI-native companies.
+XPeX Agents AI builds and operates intelligent agent systems for modern organizations.
 
 Today, software teams operate across source control, cloud runtimes, databases, AI providers, autonomous agents, SaaS tools and multiple deployment surfaces. The result is powerful — but fragmented.
 
@@ -502,9 +502,9 @@ We measure it by what it can **build, connect, operate and prove**.
 
 <div align="center">
 
-### XPeX Systems AI
+### XPeX Agents AI
 
-**AI Systems · Agents · Company Intelligence**
+**Agent Engineering · Intelligent Operations · Evidence-Driven Systems**
 
 **Build. Connect. Operate. Prove.**
 
