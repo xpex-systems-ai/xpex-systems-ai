@@ -6,6 +6,9 @@
 
 ### Agent Engineering · Intelligent Operations · Evidence-Driven Systems
 
+**BUILD. CONNECT. OPERATE. PROVE.**  
+*ONE COMPANY. MULTIPLE INTELLIGENT SYSTEMS.*
+
 [![Governance](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/governance-validation.yml/badge.svg)](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/governance-validation.yml)
 [![Enterprise Control Plane](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/enterprise-control-plane-validation.yml/badge.svg)](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/enterprise-control-plane-validation.yml)
 [![Portfolio Registry](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/portfolio-registry-validation.yml/badge.svg)](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/portfolio-registry-validation.yml)
