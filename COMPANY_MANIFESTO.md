@@ -1,18 +1,20 @@
-# XPeX Systems AI — Manifesto Oficial
+# XPeX Agents AI — Manifesto Oficial
 
 ## Build. Connect. Operate. Prove.
 
-A XPeX Systems AI existe para transformar inteligência artificial em sistemas que possam ser usados, auditados, conectados, operados e provados.
+**ONE COMPANY. MULTIPLE INTELLIGENT SYSTEMS. ONE IDENTITY.**
+
+A XPeX Agents AI existe para transformar inteligência artificial em sistemas que possam ser usados, auditados, conectados, operados e provados.
 
 Nós não acreditamos em uma empresa de IA sustentada apenas por demos, prompts ou promessas. Acreditamos em sistemas reais: código versionado, infraestrutura observável, agentes com responsabilidade definida, evidências verificáveis, produtos com propósito comercial e decisões humanas nos pontos críticos.
 
-A XPeX Systems AI nasce como uma **AI-Native Systems Company**.
+A XPeX Agents AI nasce como uma **AI-Native Systems Company**.
 
 Nosso objetivo é construir uma camada operacional para empresas, equipes, criadores e agentes de IA — uma plataforma onde tecnologia, inteligência, infraestrutura, execução e evidência convivem no mesmo mapa.
 
 ## O que somos
 
-A XPeX Systems AI é a empresa principal.
+A XPeX Agents AI é a empresa principal.
 
 Ela organiza e governa um ecossistema composto por:
 
@@ -107,7 +109,7 @@ A visão de longo prazo é uma plataforma operacional de inteligência para orga
 
 `Observe → Understand → Decide → Execute → Verify → Record → Improve`
 
-A XPeX Systems AI deve ser reconhecida não por dizer que usa inteligência artificial, mas por provar que consegue transformar inteligência em operação real.
+A XPeX Agents AI deve ser reconhecida não por dizer que usa inteligência artificial, mas por provar que consegue transformar inteligência em operação real.
 
 Essa é a fundação.
 
