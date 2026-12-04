@@ -25,8 +25,6 @@
 [![CodeQL](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/codeql.yml/badge.svg)](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/scorecard.yml/badge.svg)](https://github.com/xpex-systems-ai/xpex-systems-ai/actions/workflows/scorecard.yml)
 
-**Build. Connect. Operate. Prove.**
-
 An AI-native agent engineering company building, integrating and operating intelligent agents, connected systems and evidence-driven enterprise workflows.
 
 [Neural Workforce Manifesto](NEURAL_WORKFORCE_MANIFESTO.md) · [Enterprise Agent API](docs/ENTERPRISE_AGENT_API.md) · [Global Launch Radar](docs/GLOBAL_LAUNCH_PLAYBOOK.md) · [Accelerator Pack](docs/ACCELERATOR_APPLICATION_PACK.md) · [Portfolio](docs/PORTFOLIO.md) · [Flagship Cases](docs/FLAGSHIP_CASES.md) · [GX Evidence Concierge](docs/GX_PUBLIC_AGENT.md) · [GX Knowledge Plane](docs/GX_KNOWLEDGE_PLANE.md) · [System Intelligence](site/public/data/system-intelligence-v1.json) · [Media Evidence](docs/MEDIA_EVIDENCE_TRIAGE.md) · [Demo Readiness](docs/DEMO_READINESS.md) · [Public Launch](docs/PUBLIC_LAUNCH_CHECKLIST.md) · [Founder Profile](docs/FOUNDER_PROFILE.md) · [Showcase](docs/SHOWCASE.md) · [Verified Systems](systems/README.md) · [Enterprise Control Plane](docs/ENTERPRISE_CONTROL_PLANE.md) · [Admission Gates](docs/SYSTEM_ADMISSION_GATES.md) · [Trust Center](docs/TRUST_CENTER.md) · [Architecture](docs/ARCHITECTURE.md) · [Agents](docs/AGENTS.md) · [Assurance](docs/ASSURANCE.md) · [Status](STATUS.md)
