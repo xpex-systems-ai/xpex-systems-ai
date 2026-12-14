@@ -5,6 +5,8 @@ import { showcaseCard, showcaseCover, showcaseRail, initShowcase } from './showc
 import { initGX } from './gx.js';
 import { initEnterpriseAgentAPI } from './enterprise-agent-api.js';
 
+import { buyerHub, initBuyerHub } from './agent-buyer-hub.js';
+
 const REPO = 'https://github.com/xpex-systems-ai/xpex-systems-ai';
 const LOGO = '/brand/v3/xpex-systems-ai-mark.webp';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,7 +18,7 @@ const icon = id => `<span class="xp-icon">${brandMark(id)}</span>`;
 export function publicHeader(ecosystem = false) {
   const nav = ecosystem ?
     '<a href="#eco-three-pillars">Plataformas</a><a href="/#systems">Sistemas</a><a href="#eco-integrations">Integrações</a><a href="#eco-business">Contato</a><a href="#eco-evidence">Evidências</a>' :
-    '<a href="/?view=company">Empresa</a><a href="/?view=ecosystem">Ecossistema</a><a href="/#systems">Sistemas</a><a href="/?view=agents">Agentes</a><a href="/#evidencias">Evidências</a><a href="/?view=developers">Desenvolvedores</a>';
+    '<a href="/?view=company">Empresa</a><a href="/?view=ecosystem">Ecossistema</a><a href="/#systems">Sistemas</a><a href="/?view=agents">Agentes</a><a href="/?view=buyer-hub">Agent Hub</a><a href="/#evidencias">Evidências</a><a href="/?view=developers">Desenvolvedores</a>';
   return `<a class="xp-skip" href="#main-content">Ir para o conteúdo</a><header class="xp-header xp-shell">
     <a class="xp-brand" href="/" aria-label="XPeX Systems AI — início"><img src="${LOGO}" width="140" height="102" alt=""><span><b>XPeX</b> Systems AI</span></a>
     <button class="xp-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="xp-navigation">Menu <span aria-hidden="true">☰</span></button>
@@ -74,7 +76,7 @@ function hero() {
         <p class="xp-hero-description">Engenharia de IA, integração de sistemas e auditoria. Explore nossos produtos, as evidências por trás deles e o piloto da Academy.</p>
         <div class="xp-actions">
           <a class="xp-button xp-gold" href="/?view=ecosystem">Explorar ecossistema <span aria-hidden="true">→</span></a>
-          <a class="xp-button" href="#json-validate">Conhecer JSON Validate <span aria-hidden="true">↓</span></a><a class="xp-button" href="/?view=developers">Para agentes e desenvolvedores <span aria-hidden="true">→</span></a>
+          <a class="xp-button" href="#json-validate">Conhecer JSON Validate <span aria-hidden="true">↓</span></a><a class="xp-button" href="/?view=buyer-hub">Para agentes e desenvolvedores <span aria-hidden="true">→</span></a>
         </div>
         <div class="xp-enterprise-proofs">
           <a href="#evidencias">Ver evidências <span aria-hidden="true">↓</span></a>
@@ -165,15 +167,16 @@ export function renderPublicSite(app) {
   let view=params.get('view')||'home';
   if(!params.has('view')&&location.hash==='#agent-api') view='developers';
   if(!params.has('view')&&(params.has('ask')||['#gx','#trust','#investors','#contact','#founder'].includes(location.hash))) view='company';
-  if(params.has('system')||!['home','agents','systems','plugins','developers','radar','company','privacy','terms'].includes(view)) return false;
-  const titles={home:'Agentes especializados. Execução verificável.',agents:'Agentes e capacidades',systems:'Nossos sistemas',plugins:'Plugins para OpenAI',developers:'Desenvolvedores',radar:'Radar da economia de agentes',company:'Empresa e fundador',privacy:'Privacidade',terms:'Termos de uso'};
+  if(params.has('system')||!['home','agents','systems','plugins','developers','radar','company','privacy','terms','buyer-hub'].includes(view)) return false;
+  const titles={home:'Agentes especializados. Execução verificável.',agents:'Agentes e capacidades',systems:'Nossos sistemas',plugins:'Plugins para OpenAI',developers:'Desenvolvedores','buyer-hub':'Agent Buyer Hub',radar:'Radar da economia de agentes',company:'Empresa e fundador',privacy:'Privacidade',terms:'Termos de uso'};
   document.documentElement.lang='pt-BR';
   document.title=`XPeX Systems AI — ${titles[view]}`;
   document.body.classList.add('xpex-public');
   let content;
-  switch(view){case 'agents':content=agentsPage(params);break;case 'systems':content=pageIntro('ECOSSISTEMA / PORTFÓLIO','Sistemas que se conectam.<br/><em>Identidades que permanecem.</em>','Explore os sete sistemas do portfólio e confira arquitetura, acessos e evidências de cada um.')+systemsRail(false);break;case 'plugins':content=pluginsPage();break;case 'developers':content=developersPage();break;case 'radar':content=radarPage();break;case 'company':content=companyPage();break;case 'privacy':content=policyPage(true);break;case 'terms':content=policyPage(false);break;default:content=home();}
+  switch(view){case 'buyer-hub':content=buyerHub();break;case 'agents':content=agentsPage(params);break;case 'systems':content=pageIntro('ECOSSISTEMA / PORTFÓLIO','Sistemas que se conectam.<br/><em>Identidades que permanecem.</em>','Explore os sete sistemas do portfólio e confira arquitetura, acessos e evidências de cada um.')+systemsRail(false);break;case 'plugins':content=pluginsPage();break;case 'developers':content=developersPage();break;case 'radar':content=radarPage();break;case 'company':content=companyPage();break;case 'privacy':content=policyPage(true);break;case 'terms':content=policyPage(false);break;default:content=home();}
   app.innerHTML=`${publicHeader()}<main id="main-content" tabindex="-1" class="${view==='home'?'xp-home':'xp-shell xp-page'}">${content}</main>${publicFooter()}<div class="xp-toast" role="status" aria-live="polite"></div>`;
   initPublicNavigation();
+  if(view==='buyer-hub') initBuyerHub(app);
   initShowcase(app);
   initGX();initEnterpriseAgentAPI();
   document.querySelectorAll('[data-agent-filter]').forEach(button=>button.addEventListener('click',()=>{
