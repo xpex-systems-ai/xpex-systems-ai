@@ -74,7 +74,7 @@ function hero() {
         <p class="xp-hero-description">Engenharia de IA, integração de sistemas e auditoria. Explore nossos produtos, as evidências por trás deles e o piloto da Academy.</p>
         <div class="xp-actions">
           <a class="xp-button xp-gold" href="/?view=ecosystem">Explorar ecossistema <span aria-hidden="true">→</span></a>
-          <a class="xp-button" href="#systems">Conhecer sistemas <span aria-hidden="true">↓</span></a>
+          <a class="xp-button" href="#json-validate">Conhecer JSON Validate <span aria-hidden="true">↓</span></a><a class="xp-button" href="/?view=developers">Para agentes e desenvolvedores <span aria-hidden="true">→</span></a>
         </div>
         <div class="xp-enterprise-proofs">
           <a href="#evidencias">Ver evidências <span aria-hidden="true">↓</span></a>
@@ -98,8 +98,22 @@ function systemsRail(shell = true) {
   });
 }
 
+function flagshipProduct() {
+  return `<section class="xp-shell xp-section" id="json-validate" aria-labelledby="json-validate-title">
+    <div class="xp-section-head"><div><p class="xp-kicker">PRODUTO PRIORITÁRIO / GENESIS 001</p><h2 id="json-validate-title">GXEON JSON Validate</h2></div></div>
+    <article class="xp-card xp-detail-main">
+      <p class="xp-kicker">Prévia validada · Homologação comercial pendente</p>
+      <p>Validação determinística de sintaxe JSON e do subconjunto de regras de schema documentado, para desenvolvedores e agentes de IA.</p>
+      <p>Preço de referência: 0,01 USDC por execução (x402 / Base). Não é oferta ativa nesta página. A liberação depende de revisão independente, teste de pagamento e entrega, recibo e conciliação.</p>
+      <div class="xp-actions">${ext('https://gxeon-wallet-command-center-opg0y8s4q-xpex-neural.vercel.app/x402/json-validate-demo','Abrir demonstração Preview','xp-button xp-gold')}${ext('https://github.com/xpex-systems-ai/GXEON-Wallet-Command-Center/pull/123','Inspecionar revisão técnica','xp-button')}<a class="xp-button" href="/?view=developers">Para desenvolvedores e agentes →</a></div>
+      <p class="xp-small-note">A demonstração não recebe pagamentos. Disponibilidade do Preview deve ser conferida no ambiente de destino. Não envie segredos ou dados pessoais.</p>
+    </article>
+  </section>`;
+}
+
 function home() {
   return `${hero()}
+    ${flagshipProduct()}
     ${showcaseRail({
       id: 'ecosystem', label: 'Plataformas', title: 'Três portas de entrada',
       summary: 'Conheça a empresa, consulte o Portfólio e o Radar, ou explore o piloto educacional. Cada plataforma tem seu próprio acesso.',
