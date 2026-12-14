@@ -30,3 +30,20 @@ test('robots, index, and sitemap reference one canonical company site', async ()
   assert.ok(!sitemap.includes('&view='));
   assert.match(llms,/data\/xpex-company-discovery-v1\.json/);
 });
+
+
+test('flagship product separates preview from financial activation', async () => {
+  const data = JSON.parse(await read('data/xpex-company-discovery-v1.json'));
+  const json = data.services.find(x => x.id === 'gxeon-json-validate');
+  const csv = data.services.find(x => x.id === 'gxeon-csv-audit');
+  assert.equal(json.status, 'validated_preview_commercial_acceptance_pending');
+  assert.equal(json.referencePrice.activeOffer, false);
+  assert.equal(json.purchaseInfo, undefined);
+  assert.equal(csv.status, 'paid_delivery_not_homologated');
+  assert.equal(csv.purchaseInfo, undefined);
+  const site = await readFile(new URL('../src/public-site.js', import.meta.url), 'utf8');
+  assert.match(site, /id="json-validate"/);
+  assert.match(site, /href="#json-validate"/);
+  assert.match(site, /Homologação comercial pendente/);
+  assert.match(site, /Para agentes e desenvolvedores/);
+});
