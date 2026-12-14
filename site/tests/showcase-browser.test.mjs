@@ -103,6 +103,36 @@ test('public journeys, carousel accessibility and failures', { timeout: 120000 }
     }
   });
 
+  await t.test('buyer hub offers a local rehearsal without transactions', async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      await page.goto(root);
+      await page.getByRole('link', {name:'Para agentes e desenvolvedores', exact:false}).first().click();
+      assert.equal(new URL(page.url()).searchParams.get('view'), 'buyer-hub');
+      await page.locator('#buyer-title').waitFor();
+      const observed = [];
+      page.on('request', request => observed.push(request.url()));
+      for (const [scenario, valid] of [['valid',true],['syntax',false],['missing',false]]) {
+        await page.locator('#buyer-scenario').selectOption(scenario);
+        await page.locator('[data-buyer-run]').click();
+        const result = JSON.parse(await page.locator('[data-buyer-output]').innerText());
+        assert.equal(result.mode, 'LOCAL_SIMULATION');
+        assert.equal(result.valid, valid);
+        assert.equal(result.paymentExecuted, false);
+        assert.equal(result.receiptIssued, false);
+      }
+      assert.ok(!observed.some(url => /x402|checkout|payment|receipt/.test(url)));
+      for (const width of [320,390,768,1440]) {
+        await page.setViewportSize({ width, height:844 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width, 'buyer hub overflows at '+width);
+      }
+      await snapshot(page, 'agent-buyer-hub-desktop');
+      assert.deepEqual(errors, []);
+    } finally { await page.close(); }
+  });
+
   await t.test('fits desktop, tablet and phone widths and operates by keyboard', async () => {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     try {
