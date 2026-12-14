@@ -47,3 +47,23 @@ test('flagship product separates preview from financial activation', async () =>
   assert.match(site, /Homologação comercial pendente/);
   assert.match(site, /Para agentes e desenvolvedores/);
 });
+
+test('buyer hub is discoverable and synthetic rehearsal cannot represent a payment', async () => {
+  const { rehearse, buyerHub } = await import('../src/agent-buyer-hub.js');
+  const expected = { valid: [true, []], syntax: [false, ['INVALID_JSON_SYNTAX']], missing: [false, ['MISSING_REQUIRED_ID']] };
+  for (const [key, [valid, errors]] of Object.entries(expected)) {
+    assert.deepEqual(rehearse(key), {mode:'LOCAL_SIMULATION', valid, errors, paymentExecuted:false, receiptIssued:false});
+  }
+  for (const bad of ['constructor','__proto__','toString','unknown']) assert.throws(() => rehearse(bad));
+  const hub = 'https://xpex-systems-ai.vercel.app/?view=buyer-hub';
+  const manifest = JSON.parse(await read('.well-known/xpex-agent-api.json'));
+  const { discoveryManifest } = await import('../src/data/enterprise-router.js');
+  assert.equal(manifest.endpoints.buyer_hub, hub);
+  assert.equal(discoveryManifest().endpoints.buyer_hub, hub);
+  assert.equal(manifest.endpoints.product_catalog, discoveryManifest().endpoints.product_catalog);
+  assert.ok((await read('sitemap.xml')).includes(hub));
+  assert.ok((await read('llms.txt')).includes(hub));
+  assert.match(buyerHub(), /Homologação comercial pendente/);
+  assert.match(buyerHub(), /Não é oferta ativa/);
+  assert.match(buyerHub(), /Não chama a API comercial/);
+});
