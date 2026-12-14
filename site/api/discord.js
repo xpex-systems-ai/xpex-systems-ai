@@ -1,0 +1,57 @@
+import { createPublicKey, verify } from 'node:crypto';
+import { rehearse } from '../src/agent-buyer-hub.js';
+
+const APP_ID = '1582134477822496993';
+const PUBLIC_KEY = '4a29f7ed3ce27483fe073ae4581720f50d60cfa317e00f9d91d74a2fc5b5591f';
+const MAX_BYTES = 65536;
+const MAX_SKEW_SECONDS = 300;
+const SITE = 'https://xpex-systems-ai.vercel.app';
+const CONTACT = 'https://www.linkedin.com/in/ceojuniorsena';
+const HEADERS = { 'Cache-Control': 'no-store' };
+const json = (value, status=200) => Response.json(value, { status, headers: HEADERS });
+const reply = content => json({type:4,data:{content,flags:64,allowed_mentions:{parse:[]}}});
+
+export function createHandler({appId=APP_ID, publicKey=PUBLIC_KEY, now=()=>Date.now()}={}) {
+  if (!/^[a-f0-9]{64}$/i.test(publicKey)) throw new Error('Invalid Discord public key');
+  const key = createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from(publicKey,'hex')]),format:'der',type:'spki'});
+  return async function fetch(request) {
+    if(request.method === 'GET') return json({service:'GXEON Intelligence',mode:'preview_non_financial',commands:['validate','marketplace','pilot'],paymentEnabled:false});
+    if(request.method !== 'POST') return json({error:'METHOD_NOT_ALLOWED'},405);
+    const sig = request.headers.get('x-signature-ed25519') || '';
+    const ts = request.headers.get('x-signature-timestamp') || '';
+    if(!/^[a-f0-9]{128}$/i.test(sig) || !/^\d{1,12}$/.test(ts) || Math.abs(now()/1000-Number(ts))>MAX_SKEW_SECONDS) return json({error:'INVALID_SIGNATURE'},401);
+    if(!request.body) return json({error:'INVALID_BODY'},400);
+    const length=request.headers.get('content-length');
+    if(length && Number(length)>MAX_BYTES) return json({error:'PAYLOAD_TOO_LARGE'},413);
+    const reader=request.body.getReader();
+    const chunks=[];let size=0;
+    try {
+      while(true) {
+        const {done,value}=await reader.read();if(done)break;
+        size+=value.byteLength;
+        if(size>MAX_BYTES){await reader.cancel();return json({error:'PAYLOAD_TOO_LARGE'},413);}
+        chunks.push(Buffer.from(value));
+      }
+    } catch {return json({error:'INVALID_BODY'},400);}
+    finally {reader.releaseLock();}
+    const raw=Buffer.concat(chunks,size);
+    if(!verify(null,Buffer.concat([Buffer.from(ts),raw]),key,Buffer.from(sig,'hex'))) return json({error:'INVALID_SIGNATURE'},401);
+    let interaction;
+    try {interaction=JSON.parse(raw.toString('utf8'));} catch {return json({error:'INVALID_JSON'},400);}
+    if(!interaction || typeof interaction!=='object' || Array.isArray(interaction) || interaction.application_id!==appId) return json({error:'INVALID_APPLICATION'},401);
+    if(interaction.type===1) return json({type:1});
+    if(interaction.type!==2) return json({error:'UNSUPPORTED_INTERACTION'},400);
+    switch(interaction.data?.name) {
+      case 'validate': {
+        const scenario=interaction.data?.options?.find?.(x=>x?.name==='scenario')?.value ?? 'valid';
+        if(!['valid','syntax','missing'].includes(scenario)) return reply('Unknown synthetic scenario.');
+        const result=rehearse(scenario);
+        return reply('GXEON JSON Validate — local synthetic rehearsal (not the paid API).\nScenario: '+scenario+'\nValid: '+result.valid+'\nErrors: '+(result.errors.join(', ')||'none')+'\nNo payment, receipt or personal data.');
+      }
+      case 'marketplace': return reply('XPeX Systems AI | GXEON JSON Validate — preview. Commercial acceptance pending. No active paid offer through Discord.\n'+SITE);
+      case 'pilot': return reply('Request a human-reviewed, non-billing pilot with synthetic examples only. No reservation or purchase. Do not share credentials or personal data.\n'+CONTACT);
+      default: return reply('Unknown command. Use /validate, /marketplace or /pilot.');
+    }
+  };
+}
+export default {fetch:createHandler()};
