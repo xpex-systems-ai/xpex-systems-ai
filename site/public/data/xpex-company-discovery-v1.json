@@ -40,7 +40,19 @@
         "activeOffer": false
       },
       "evidence": "https://github.com/xpex-systems-ai/GXEON-Wallet-Command-Center/pull/123",
-      "commercialGate": "Independent review, paid delivery, receipt and financial reconciliation pending; preview does not accept payment."
+      "commercialGate": "Independent review, paid delivery, receipt and financial reconciliation pending; preview does not accept payment.",
+      "pilotInquiry": {
+        "status": "expression_of_interest_only",
+        "contact": "https://www.linkedin.com/in/ceojuniorsena",
+        "requiresHumanReview": true,
+        "paymentEnabled": false,
+        "requiredContext": [
+          "use_case",
+          "synthetic_example",
+          "estimated_volume"
+        ],
+        "note": "No order, reservation or payment. Do not send secrets or personal data."
+      }
     },
     {
       "id": "gxeon-csv-audit",
