@@ -38,8 +38,9 @@ export function createHandler({appId=APP_ID, publicKey=PUBLIC_KEY, now=()=>Date.
     if(!verify(null,Buffer.concat([Buffer.from(ts),raw]),key,Buffer.from(sig,'hex'))) return json({error:'INVALID_SIGNATURE'},401);
     let interaction;
     try {interaction=JSON.parse(raw.toString('utf8'));} catch {return json({error:'INVALID_JSON'},400);}
-    if(!interaction || typeof interaction!=='object' || Array.isArray(interaction) || interaction.application_id!==appId) return json({error:'INVALID_APPLICATION'},401);
+    if(!interaction || typeof interaction!=='object' || Array.isArray(interaction) || (interaction.application_id!==undefined && interaction.application_id!==appId)) return json({error:'INVALID_APPLICATION'},401);
     if(interaction.type===1) return json({type:1});
+    if(interaction.application_id!==appId) return json({error:'INVALID_APPLICATION'},401);
     if(interaction.type!==2) return json({error:'UNSUPPORTED_INTERACTION'},400);
     switch(interaction.data?.name) {
       case 'validate': {
