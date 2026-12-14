@@ -114,7 +114,9 @@ export function discoveryManifest(){
       rest:'https://xpex-systems-ai.vercel.app/api/agent-api',
       mcp:'https://xpex-systems-ai.vercel.app/api/mcp/enterprise',
       knowledge:'https://xpex-systems-ai.vercel.app/data/system-intelligence-v1.json',
-      launch_radar:'https://xpex-systems-ai.vercel.app/data/global-launch-radar-v1.json'
+      launch_radar:'https://xpex-systems-ai.vercel.app/data/global-launch-radar-v1.json',
+      buyer_hub:'https://xpex-systems-ai.vercel.app/?view=buyer-hub',
+      product_catalog:'https://xpex-systems-ai.vercel.app/data/xpex-company-discovery-v1.json'
     },
     offerings:ENTERPRISE_OFFERINGS.map(x=>({id:x.id,name:x.name,category:x.category,maturity:x.maturity})),
     contact:ENTERPRISE_CONTACT,
