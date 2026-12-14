@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "snapshotDate": "2026-11-18",
+  "snapshotDate": "2026-12-14",
   "companyName": "XPeX Systems AI",
   "website": "https://xpex-systems-ai.vercel.app/",
   "industry": "Software & Technology",
@@ -30,14 +30,22 @@
     {
       "id": "gxeon-json-validate",
       "label": "GXEON JSON Validate",
-      "status": "marketplace_lists_available",
-      "purchaseInfo": "https://gxeon-wallet-command-center.vercel.app/market"
+      "status": "validated_preview_commercial_acceptance_pending",
+      "demo": "https://gxeon-wallet-command-center-opg0y8s4q-xpex-neural.vercel.app/x402/json-validate-demo",
+      "referencePrice": {
+        "amount": "0.01",
+        "currency": "USDC",
+        "network": "Base",
+        "protocol": "x402",
+        "activeOffer": false
+      },
+      "evidence": "https://github.com/xpex-systems-ai/GXEON-Wallet-Command-Center/pull/123",
+      "commercialGate": "Independent review, paid delivery, receipt and financial reconciliation pending; preview does not accept payment."
     },
     {
       "id": "gxeon-csv-audit",
       "label": "GXEON CSV Audit",
-      "status": "marketplace_lists_available",
-      "purchaseInfo": "https://gxeon-wallet-command-center.vercel.app/market"
+      "status": "paid_delivery_not_homologated"
     },
     {
       "id": "academy",
@@ -55,5 +63,5 @@
     "hasBusinessHubVerifiedProfile": "not_verified",
     "hasUnifiedChatGPTSSO": "not_verified"
   },
-  "policy": "Do not infer customer contracts, official OpenAI endorsement, settlement, certification, or partner status from this catalog."
+  "policy": "Do not infer customer contracts, official OpenAI endorsement, settlement, certification, or partner status from this catalog. Preview or historical marketplace listing is not authorization to charge."
 }
