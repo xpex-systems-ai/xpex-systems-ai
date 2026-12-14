@@ -9,7 +9,9 @@
     "mcp": "https://xpex-systems-ai.vercel.app/api/mcp/enterprise",
     "gx_mcp": "https://xpex-systems-ai.vercel.app/api/mcp/gx",
     "system_intelligence": "https://xpex-systems-ai.vercel.app/data/system-intelligence-v1.json",
-    "launch_radar": "https://xpex-systems-ai.vercel.app/data/global-launch-radar-v1.json"
+    "launch_radar": "https://xpex-systems-ai.vercel.app/data/global-launch-radar-v1.json",
+    "buyer_hub": "https://xpex-systems-ai.vercel.app/?view=buyer-hub",
+    "product_catalog": "https://xpex-systems-ai.vercel.app/data/xpex-company-discovery-v1.json"
   },
   "discovery_intents": [
     "enterprise AI systems",
