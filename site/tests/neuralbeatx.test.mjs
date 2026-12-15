@@ -30,3 +30,25 @@ test('studio distinguishes the Nilo demo from planned fronts and released music'
   assert.match(html, /Frente planejada/);
   assert.doesNotMatch(html, /<audio|<iframe|href="#"/);
 });
+
+test('each identity has a distinct profile with honest media and learning status', async () => {
+  const { studioProfiles, studioPage } = await import('../src/neuralbeatx.js');
+  const directory = studioPage();
+  for (const [id, profile] of Object.entries(studioProfiles)) {
+    assert.match(directory, new RegExp('profile=' + id));
+    const html = studioPage(id);
+    assert.match(html, new RegExp('<h1>' + profile.name + '</h1>'));
+    assert.match(html, /Personagem virtual criado com IA/);
+    const image = await readFile(new URL('../public/media/neuralbeatx/' + id + '.webp', import.meta.url));
+    assert.equal(image.toString('ascii',8,12),'WEBP');
+    if (profile.lesson) {
+      assert.match(html, /Revisão pedagógica pendente/);
+      assert.match(html, /Vídeo em preparação/);
+      assert.doesNotMatch(html, /suno.com|<audio|<video/);
+    } else {
+      assert.match(html, /27f93572be0d49bdb1bfb13ec1e8d967/);
+      assert.match(html, /Demo de 5 segundos/);
+    }
+  }
+  assert.match(studioPage('unknown'), /Perfil não encontrado/);
+});
