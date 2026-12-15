@@ -50,5 +50,5 @@ test('each identity has a distinct profile with honest media and learning status
       assert.match(html, /Demo de 5 segundos/);
     }
   }
-  assert.match(studioPage('unknown'), /Perfil não encontrado/);
+  for (const invalid of ['unknown', 'constructor', 'toString', '__proto__']) assert.match(studioPage(invalid), /Perfil não encontrado/);
 });

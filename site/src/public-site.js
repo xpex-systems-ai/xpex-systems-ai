@@ -157,7 +157,7 @@ export function renderPublicSite(app) {
   if(params.has('system')||!['home','agents','systems','plugins','developers','radar','company','privacy','terms','neuralbeatx'].includes(view)) return false;
   const titles={neuralbeatx:'NeuralBeatX — Estúdio criativo',home:'Agentes especializados. Execução verificável.',agents:'Agentes e capacidades',systems:'Nossos sistemas',plugins:'Plugins para OpenAI',developers:'Desenvolvedores',radar:'Radar da economia de agentes',company:'Empresa e fundador',privacy:'Privacidade',terms:'Termos de uso'};
   document.documentElement.lang='pt-BR';
-  document.title=`XPeX Systems AI — ${view === 'neuralbeatx' && studioProfiles[params.get('profile')] ? studioProfiles[params.get('profile')].name + ' / NeuralBeatX' : titles[view]}`;
+  document.title=`XPeX Systems AI — ${view === 'neuralbeatx' && Object.hasOwn(studioProfiles, params.get('profile')) ? studioProfiles[params.get('profile')].name + ' / NeuralBeatX' : titles[view]}`;
   document.body.classList.add('xpex-public');
   let content;
   switch(view){case 'neuralbeatx':content=neuralbeatxPage(params.get('profile'));break;case 'agents':content=agentsPage(params);break;case 'systems':content=pageIntro('ECOSSISTEMA / PORTFÓLIO','Sistemas que se conectam.<br/><em>Identidades que permanecem.</em>','Explore os sete sistemas do portfólio e confira arquitetura, acessos e evidências de cada um.')+systemsRail(false);break;case 'plugins':content=pluginsPage();break;case 'developers':content=developersPage();break;case 'radar':content=radarPage();break;case 'company':content=companyPage();break;case 'privacy':content=policyPage(true);break;case 'terms':content=policyPage(false);break;default:content=home();}
