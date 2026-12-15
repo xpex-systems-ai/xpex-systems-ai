@@ -43,8 +43,13 @@ test('each identity has a distinct profile with honest media and learning status
     assert.equal(image.toString('ascii',8,12),'WEBP');
     if (profile.lesson) {
       assert.match(html, /Revisão pedagógica pendente/);
-      assert.match(html, /Vídeo em preparação/);
-      assert.doesNotMatch(html, /suno.com|<audio|<video/);
+      assert.doesNotMatch(html, /Vídeo em preparação|suno.com|<audio/);
+      assert.match(html, /<video controls playsinline/);
+      assert.ok(html.includes(profile.video.src));
+      assert.ok(html.includes(profile.video.poster));
+      assert.ok(html.includes(profile.name));
+      const video = await readFile(new URL('../public' + profile.video.src, import.meta.url));
+      assert.equal(video.toString('ascii', 4, 8), 'ftyp');
     } else if (profile.brand) {
       assert.match(html, /PORTFÓLIO CONCEITUAL/);
       assert.match(html, /Vídeo em preparação/);

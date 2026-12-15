@@ -6,14 +6,14 @@ export const studioProfiles = {
     summary: 'O primeiro artista virtual de referência do NeuralBeatX. Identidade visual, repertório em desenvolvimento e experimentação audiovisual.',
     areas: ['Repertório autoral e identidade musical', 'Apresentações e conceitos de videoclipes', 'Projetos musicais para marcas, mediante escopo'],
     status: 'Conceito e demo · música não lançada',
-    video: { url: 'https://app.heygen.com/videos/27f93572be0d49bdb1bfb13ec1e8d967', duration: 5 },
+    video: { url: 'https://app.heygen.com/videos/27f93572be0d49bdb1bfb13ec1e8d967', duration: 5, src: '/media/neuralbeatx/nilo-demo.mp4', poster: '/media/neuralbeatx/nilo-da-laje.webp', title: 'Nilo em movimento' },
     script: null
   },
   'caio-luz': {
     name: 'Caio Luz', category: 'Educador virtual', specialty: 'IA aplicada e automação.',
     summary: 'Aprender fazendo: explicações diretas, tutoriais e pequenas atividades para transformar conceitos de inteligência artificial em prática.',
     areas: ['Pedidos claros para ferramentas de IA', 'Tutoriais de produtividade e automação', 'Projetos práticos com conferência dos resultados'],
-    status: 'Identidade aprovada · piloto educacional', video: null,
+    status: 'Identidade aprovada · piloto educacional', video: {url: 'https://app.heygen.com/videos/ca9d3a834467b759289f7f76a37d793f', duration: 11.616, src: '/media/neuralbeatx/caio-demo.mp4', poster: '/media/neuralbeatx/caio-luz.webp', title: 'Conheça Caio Luz'},
     script: 'Olá, eu sou Caio Luz, educador virtual da XPeX Academy. Aqui no NeuralBeatX, apresento tutoriais de inteligência artificial e automação. Vamos aprender fazendo.',
     lesson: {title: 'Do pedido vago ao objetivo claro', body: 'Um pedido útil informa o objetivo, o contexto e o formato esperado. Exemplo: tenho vinte minutos por dia para estudar informática básica. Prepare um plano de cinco dias, com uma atividade simples por dia.', exercise: 'Escolha uma tarefa sem dados pessoais e escreva um pedido com objetivo, contexto e formato. Confira se a resposta atende às três partes.', check: 'A atividade está concluída quando o pedido contém as três partes e você explica como verificou a resposta.'}
   },
@@ -21,7 +21,7 @@ export const studioProfiles = {
     name: 'Helena Duarte', category: 'Educadora virtual', specialty: 'Fundamentos de IA e cidadania digital.',
     summary: 'Entender antes de aplicar: linguagem acessível para aprender os fundamentos, pesquisar com critério e usar a tecnologia com responsabilidade.',
     areas: ['Fundamentos de inteligência artificial', 'Aprendizagem e pesquisa com fontes', 'Cidadania digital e pensamento crítico'],
-    status: 'Identidade aprovada · piloto educacional', video: null,
+    status: 'Identidade aprovada · piloto educacional', video: {url: 'https://app.heygen.com/videos/5dbe77f231b483554440f61bfa865e2b', duration: 11.328, src: '/media/neuralbeatx/helena-demo.mp4', poster: '/media/neuralbeatx/helena-duarte.webp', title: 'Conheça Helena Duarte'},
     script: 'Olá, sou Helena Duarte, educadora virtual da XPeX Academy. Vou te ajudar a entender IA, estudar com autonomia e usar a tecnologia com responsabilidade.',
     lesson: {title: 'Uma resposta convincente pode estar errada', body: 'Sistemas de IA podem reconhecer padrões e gerar conteúdo. Uma resposta fluente pode conter erros: apresentar uma informação com confiança não comprova sua veracidade.', exercise: 'Peça uma explicação curta sobre um tema que você conhece. Selecione uma afirmação e confira em uma fonte confiável. Registre o que encontrou.', check: 'A atividade está concluída quando você identifica a afirmação, informa a fonte e compara os resultados.'}
   },
@@ -80,7 +80,7 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const portrait = (id, name) => `<img class="nbx-portrait" src="/media/neuralbeatx/${id}.webp" alt="${esc(name)}, personagem virtual criado com IA — conceito visual" width="${id==='isabela-monteiro'?255:1086}" height="${id==='isabela-monteiro'?340:1448}" decoding="async">`;
 const button = (url, text) => `<a class="xp-button" href="${esc(url)}">${esc(text)} →</a>`;
 function videoBlock(p) {
-  if (p.video) return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">DEMO AUDIOVISUAL</p><h2 id="nbx-video-title">Nilo em movimento</h2><video controls playsinline preload="metadata" poster="/media/neuralbeatx/nilo-da-laje.webp" width="768" height="1024" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px" aria-label="Demo visual de Nilo da Laje"><source src="/media/neuralbeatx/nilo-demo.mp4" type="video/mp4">Seu navegador não reproduz este vídeo.</video><p>Demo de ${p.video.duration} segundos. Personagem virtual criado com IA, com marca do provedor preservada. Demonstração audiovisual, sem lançamento musical.</p><a class="xp-link" href="${p.video.url}" target="_blank" rel="noopener noreferrer">Ver original no HeyGen ↗</a></section>`;
+  if (p.video) return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">DEMO AUDIOVISUAL</p><h2 id="nbx-video-title">${esc(p.video.title)}</h2><video controls playsinline preload="metadata" poster="${esc(p.video.poster)}" width="${p.lesson ? 720 : 768}" height="${p.lesson ? 1280 : 1024}" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px" aria-label="Demo de apresentação de ${esc(p.name)}"><source src="${esc(p.video.src)}" type="video/mp4">Seu navegador não reproduz este vídeo.</video><p>Demo de ${p.video.duration} segundos. Personagem virtual criado com IA, com marca do provedor preservada. ${p.lesson ? 'Apresentação demonstrativa do educador virtual.' : 'Demonstração audiovisual, sem lançamento musical.'}</p><a class="xp-link" href="${p.video.url}" target="_blank" rel="noopener noreferrer">Ver original no HeyGen ↗</a></section>`;
   return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">APRESENTAÇÃO EM VÍDEO</p><h2 id="nbx-video-title">Conheça ${esc(p.name)}</h2><p>Vídeo em preparação. A voz e a interpretação serão avaliadas antes da publicação.</p><details><summary>Texto da apresentação</summary><p>${esc(p.script)}</p></details></section>`;
 }
 function brandBlock(b) {
