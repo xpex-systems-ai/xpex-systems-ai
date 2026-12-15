@@ -36,3 +36,22 @@ test('oversized request rejected and GET reports non-financial preview',async()=
   assert.equal((await handler(request({type:1,application_id:appId,padding:'x'.repeat(65536)}))).status,413);
   const j=await (await handler(new Request('https://example.test/api/discord'))).json();assert.equal(j.paymentEnabled,false);
 });
+
+test('user-supplied JSON is checked privately without echoing or claiming paid/schema execution',async()=>{
+  const run=async(options)=>(await handler(request({type:2,application_id:appId,data:{name:'validate',options}}))).json();
+  const input='{"id":"private-sample-123"}';
+  for(const [value,expected] of [[input,'syntax: VALID'],['{"id":}','syntax: INVALID'],['null','syntax: VALID'],['[1,2]','syntax: VALID']]){
+    const j=await run([{name:'json',value}]);
+    assert.equal(j.data.flags,64);
+    assert.ok(j.data.content.includes(expected));
+    assert.match(j.data.content,/No payment/);
+    assert.match(j.data.content,/no schema validation/i);
+    assert.ok(!j.data.content.includes('private-sample-123'));
+  }
+  for(const value of ['', 'x'.repeat(2001), 123]){
+    const j=await run([{name:'json',value}]);
+    assert.match(j.data.content,/2000 characters/);
+  }
+  const j=await run([{name:'json',value:'{}'},{name:'scenario',value:'valid'}]);
+  assert.match(j.data.content,/not both/);
+});
