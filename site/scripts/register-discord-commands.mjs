@@ -54,4 +54,7 @@ const check=await fetch('https://discord.com/api/v10/applications/'+app+'/guilds
 if(!check.ok) throw Error('Command verification failed: HTTP '+check.status);
 const registered=await check.json();
 for(const command of commands){if(!registered.some(x=>x.name===command.name&&x.type===command.type)) throw Error('Command missing: '+command.name);}
+const validation=registered.find(x=>x.name==='validate'&&x.type===1);
+if(!validation?.options?.some(x=>x.name==='json'&&x.type===3&&x.max_length===2000)) throw Error('JSON option was not verified.');
+console.log('Verified /validate JSON input option and 2000-character limit via Discord API.');
 console.log('Verified 3/3 guild commands via Discord API.');
