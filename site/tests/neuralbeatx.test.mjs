@@ -48,6 +48,9 @@ test('each identity has a distinct profile with honest media and learning status
     } else {
       assert.match(html, /27f93572be0d49bdb1bfb13ec1e8d967/);
       assert.match(html, /Demo de 5 segundos/);
+      assert.match(html, /<video controls playsinline/);
+      const video = await readFile(new URL('../public/media/neuralbeatx/nilo-demo.mp4', import.meta.url));
+      assert.equal(video.toString('ascii', 4, 8), 'ftyp');
     }
   }
   for (const invalid of ['unknown', 'constructor', 'toString', '__proto__']) assert.match(studioPage(invalid), /Perfil não encontrado/);
