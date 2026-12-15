@@ -1,0 +1,25 @@
+name: Discord preview external acceptance
+on:
+  push:
+    branches: [feat/discord-genesis-001]
+    paths: ['.github/workflows/discord-preview-acceptance.yml']
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Probe immutable preview without credentials
+        run: |
+          node --input-type=module <<'NODE'
+          const url='https://xpex-systems-nw9yq4quy-xpex-neural.vercel.app/api/discord';
+          const get=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(10000)});
+          console.log('Anonymous GET status:',get.status);
+          if(!get.ok) throw Error('Preview is not anonymously accessible; keep the Discord endpoint unchanged.');
+          const value=await get.json();
+          if(value.applicationId!=='1582202229429895293'||value.localSyntaxPreview!==true||value.maxJsonCharacters!==2000||value.paymentEnabled!==false) throw Error('Capability mismatch');
+          const post=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:'{"type":1}',redirect:'manual',signal:AbortSignal.timeout(10000)});
+          console.log('Unsigned interaction status:',post.status);
+          if(post.status!==401) throw Error('Unsigned requests must fail closed.');
+          console.log('External anonymous capability and signature rejection passed. Signed Discord PING remains an operator acceptance step.');
+          NODE
