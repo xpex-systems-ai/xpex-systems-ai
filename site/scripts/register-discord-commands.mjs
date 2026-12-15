@@ -1,7 +1,8 @@
 // Run only by the authorized app owner, with secrets supplied locally or by a reviewed runner.
 const app='1582202229429895293';
 const token=process.env.DISCORD_BOT_TOKEN;
-const guild='1582127528867532801';
+const guild='1582129403381547113';
+const expectedGuildName='Servidor de Xpex systems ai-Agen';
 if(!token) throw Error('Set DISCORD_BOT_TOKEN securely in the authorized runner.');
 if(process.env.DISCORD_GUILD_ID && process.env.DISCORD_GUILD_ID!==guild) throw Error('Guild is not authorized for this pilot.');
 const identity=await fetch('https://discord.com/api/v10/oauth2/applications/@me',{headers:{Authorization:'Bot '+token}});
@@ -17,13 +18,12 @@ const auth={Authorization:'Bot '+token};
 const guildProbe=await fetch('https://discord.com/api/v10/guilds/'+guild,{headers:auth});
 const guildBody=await guildProbe.json().catch(()=>({}));
 console.log('Authorized guild access:',guildProbe.status,'Discord code:',typeof guildBody.code==='number'?guildBody.code:'none');
-if(!guildProbe.ok || guildBody.id!==guild){
+if(!guildProbe.ok || guildBody.id!==guild || guildBody.name!==expectedGuildName){
   const memberships=await fetch('https://discord.com/api/v10/users/@me/guilds?limit=200',{headers:auth});
   const data=await memberships.json().catch(()=>null);
   if(memberships.ok && Array.isArray(data)) {
     console.log('Visible guild count:',data.length,'Target listed:',data.some(x=>x.id===guild));
     // Exact server name confirmed by the operator's installation screenshot; do not disclose other guilds.
-    const expectedGuildName='Servidor de Xpex systems ai-Agen';
     const matches=data.filter(x=>x.name===expectedGuildName && typeof x.id==='string' && /^\d{17,20}$/.test(x.id));
     if(matches.length===1) console.log('Institutional guild candidate ID (read-only; confirm before registration):',matches[0].id);
     else console.log('Institutional guild exact-name match:',matches.length);
