@@ -10,6 +10,7 @@ const identityData=await identity.json();
 if(identityData.id!==app) throw Error('Bot credential does not match the institutional application.');
 const expectedEndpoint='https://xpex-systems-597pqiebj-xpex-neural.vercel.app/api/discord';
 console.log('Interaction endpoint matches expected:',identityData.interactions_endpoint_url===expectedEndpoint);
+if(identityData.interactions_endpoint_url!==expectedEndpoint) throw Error('Endpoint mismatch. No command writes attempted.');
 
 // Verify access to the exact authorized guild before attempting any writes.
 const auth={Authorization:'Bot '+token};
@@ -19,7 +20,14 @@ console.log('Authorized guild access:',guildProbe.status,'Discord code:',typeof 
 if(!guildProbe.ok || guildBody.id!==guild){
   const memberships=await fetch('https://discord.com/api/v10/users/@me/guilds?limit=200',{headers:auth});
   const data=await memberships.json().catch(()=>null);
-  if(memberships.ok && Array.isArray(data)) console.log('Visible guild count:',data.length,'Target listed:',data.some(x=>x.id===guild));
+  if(memberships.ok && Array.isArray(data)) {
+    console.log('Visible guild count:',data.length,'Target listed:',data.some(x=>x.id===guild));
+    // Exact server name confirmed by the operator's installation screenshot; do not disclose other guilds.
+    const expectedGuildName='Servidor de Xpex systems ai-Agen';
+    const matches=data.filter(x=>x.name===expectedGuildName && typeof x.id==='string' && /^\d{17,20}$/.test(x.id));
+    if(matches.length===1) console.log('Institutional guild candidate ID (read-only; confirm before registration):',matches[0].id);
+    else console.log('Institutional guild exact-name match:',matches.length);
+  }
   else console.log('Guild membership lookup HTTP:',memberships.status);
   throw Error('Guild preflight failed. Confirm server ID and installation; no command writes attempted.');
 }
