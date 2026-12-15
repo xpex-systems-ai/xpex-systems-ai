@@ -84,6 +84,18 @@ test('public journeys, carousel accessibility and failures', { timeout: 120000 }
       assert.equal(await page.getByText('Demo não lançada.', { exact: false }).count(), 1);
       await page.locator('img[src="/media/neuralbeatx/nilo-da-laje.webp"]').evaluate(image => image.decode());
       await snapshot(page, 'neuralbeatx-nilo-desktop');
+      await page.getByRole('link', { name: 'Conhecer Isabela Monteiro' }).click();
+      assert.equal(new URL(page.url()).searchParams.get('profile'), 'isabela-monteiro');
+      assert.equal(await page.locator('h1').innerText(), 'Isabela Monteiro');
+      await page.locator('img[src="/media/neuralbeatx/isabela-monteiro.webp"]').evaluate(image => image.decode());
+      assert.equal(await page.locator('.nbx-brand-examples article').count(), 4);
+      assert.equal(await page.getByRole('link', { name: /Conversar sobre um projeto/ }).count(), 1);
+      await snapshot(page, 'neuralbeatx-isabela-desktop');
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Isabela profile overflows on mobile');
+      await snapshot(page, 'neuralbeatx-isabela-mobile');
+      await page.setViewportSize({ width: 1440, height: 850 });
+
 
       for (const id of ['systems-command', 'wallet-command', 'audit-os', 'plugin-factory', 'studio-ai', 'api-fabric', 'academy']) {
         await page.goto(root + '/?system=' + id);
