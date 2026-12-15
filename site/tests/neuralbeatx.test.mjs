@@ -49,8 +49,9 @@ test('each identity has a distinct profile with honest media and learning status
       assert.match(html, /PORTFÓLIO CONCEITUAL/);
       assert.match(html, /Vídeo em preparação/);
       assert.doesNotMatch(html, /Meu lugar é você|<video|Revisão pedagógica pendente/);
-      for (const title of ['Publicidade de produtos','E-commerce','Campanhas digitais','Redes sociais']) assert.ok(html.includes(title));
-      assert.match(html, /Nenhum anúncio veiculado/);
+      assert.equal(profile.brand.examples.length, 4);
+      for (const example of profile.brand.examples) assert.ok(html.includes(example.title));
+      assert.match(html, /Portfólio conceitual em texto/);
     } else {
       assert.match(html, /27f93572be0d49bdb1bfb13ec1e8d967/);
       assert.match(html, /Demo de 5 segundos/);
@@ -68,4 +69,16 @@ test('Isabela has four commercial examples and a separate pilot identity', async
   assert.equal(studioProfiles['isabela-monteiro'].video,null);
   assert.match(studioPage(),/profile=isabela-monteiro/);
   assert.match(studioPage('isabela-monteiro'),/NeuralBeatX Brand Studio/);
+});
+
+test('Rafael has four enterprise examples, differentiated from Isabela', async () => {
+  const {studioProfiles,studioPage}=await import('../src/neuralbeatx.js');
+  const p=studioProfiles['rafael-torres'];
+  assert.equal(p.brand.examples.length,4);
+  assert.equal(p.video,null);
+  assert.match(studioPage(),/profile=rafael-torres/);
+  const html=studioPage('rafael-torres');
+  for(const s of ['Apresentação institucional','Demonstração de produto tecnológico','Apresentação comercial B2B','Comunicação corporativa']) assert.ok(html.includes(s));
+  assert.doesNotMatch(html,/garrafa de uso diário|Meu lugar é você/);
+  assert.match(html,/Nenhum vídeo finalizado, contrato ou resultado comercial comprovado/);
 });
