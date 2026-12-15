@@ -45,6 +45,12 @@ test('each identity has a distinct profile with honest media and learning status
       assert.match(html, /Revisão pedagógica pendente/);
       assert.match(html, /Vídeo em preparação/);
       assert.doesNotMatch(html, /suno.com|<audio|<video/);
+    } else if (profile.brand) {
+      assert.match(html, /PORTFÓLIO CONCEITUAL/);
+      assert.match(html, /Vídeo em preparação/);
+      assert.doesNotMatch(html, /Meu lugar é você|<video|Revisão pedagógica pendente/);
+      for (const title of ['Publicidade de produtos','E-commerce','Campanhas digitais','Redes sociais']) assert.ok(html.includes(title));
+      assert.match(html, /Nenhum anúncio veiculado/);
     } else {
       assert.match(html, /27f93572be0d49bdb1bfb13ec1e8d967/);
       assert.match(html, /Demo de 5 segundos/);
@@ -54,4 +60,12 @@ test('each identity has a distinct profile with honest media and learning status
     }
   }
   for (const invalid of ['unknown', 'constructor', 'toString', '__proto__']) assert.match(studioPage(invalid), /Perfil não encontrado/);
+});
+
+test('Isabela has four commercial examples and a separate pilot identity', async () => {
+  const {studioProfiles,studioPage}=await import('../src/neuralbeatx.js');
+  assert.equal(studioProfiles['isabela-monteiro'].brand.examples.length,4);
+  assert.equal(studioProfiles['isabela-monteiro'].video,null);
+  assert.match(studioPage(),/profile=isabela-monteiro/);
+  assert.match(studioPage('isabela-monteiro'),/NeuralBeatX Brand Studio/);
 });
