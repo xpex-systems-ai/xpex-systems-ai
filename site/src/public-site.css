@@ -29,3 +29,5 @@
 .nbx-breadcrumb a{color:inherit}
 @media(max-width:900px){.nbx-profiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.nbx-profiles{grid-template-columns:minmax(0,1fr)}}
+
+.nbx-brand-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}.nbx-brand-examples .xp-card{min-width:0;padding:20px}.nbx-brand-examples h3{margin:8px 0 12px}.nbx-brand-examples .xp-small-note{margin-top:12px}@media(max-width:700px){.nbx-brand-examples{grid-template-columns:minmax(0,1fr)}}
