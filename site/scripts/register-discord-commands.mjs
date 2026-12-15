@@ -1,5 +1,5 @@
 // Run only by the authorized app owner, with secrets supplied locally or by a reviewed runner.
-const app='1582134477822496993';
+const app='1582202229429895293';
 const token=process.env.DISCORD_BOT_TOKEN;
 const guild=process.env.DISCORD_GUILD_ID;
 if(!token || !/^\d{17,20}$/.test(guild||'')) throw Error('Set DISCORD_BOT_TOKEN and DISCORD_GUILD_ID securely.');
