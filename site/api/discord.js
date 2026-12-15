@@ -15,7 +15,7 @@ export function createHandler({appId=APP_ID, publicKey=PUBLIC_KEY, now=()=>Date.
   if (!/^[a-f0-9]{64}$/i.test(publicKey)) throw new Error('Invalid Discord public key');
   const key = createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from(publicKey,'hex')]),format:'der',type:'spki'});
   return async function fetch(request) {
-    if(request.method === 'GET') return json({service:'GXEON Intelligence',applicationId:appId,mode:'preview_non_financial',commands:['validate','marketplace','pilot'],paymentEnabled:false});
+    if(request.method === 'GET') return json({service:'GXEON Intelligence',applicationId:appId,mode:'preview_non_financial',commands:['validate','marketplace','pilot'],paymentEnabled:false,localSyntaxPreview:true,maxJsonCharacters:2000});
     if(request.method !== 'POST') return json({error:'METHOD_NOT_ALLOWED'},405);
     const sig = request.headers.get('x-signature-ed25519') || '';
     const ts = request.headers.get('x-signature-timestamp') || '';
@@ -44,6 +44,16 @@ export function createHandler({appId=APP_ID, publicKey=PUBLIC_KEY, now=()=>Date.
     if(interaction.type!==2) return json({error:'UNSUPPORTED_INTERACTION'},400);
     switch(interaction.data?.name) {
       case 'validate': {
+        const options=interaction.data?.options;
+        const input=options?.find?.(x=>x?.name==='json')?.value;
+        if(input!==undefined) {
+          if(typeof input!=='string'||input.length===0||input.length>2000||Buffer.byteLength(input,'utf8')>8000) return reply('JSON input must contain 1–2000 characters (max 8000 bytes).');
+          if(options?.some?.(x=>x?.name==='scenario')) return reply('Choose either a JSON sample or a synthetic scenario, not both.');
+          // Do not echo, persist, log, or forward user input. Syntax only; never execute input.
+          try { JSON.parse(input); }
+          catch { return reply('GXEON JSON Validate — syntax: INVALID. Check quotes, commas and brackets. No payment; no schema validation.'); }
+          return reply('GXEON JSON Validate — syntax: VALID. No payment; no schema validation. Input is not echoed or stored by this handler.');
+        }
         const scenario=interaction.data?.options?.find?.(x=>x?.name==='scenario')?.value ?? 'valid';
         if(!['valid','syntax','missing'].includes(scenario)) return reply('Unknown synthetic scenario.');
         const result=rehearse(scenario);
