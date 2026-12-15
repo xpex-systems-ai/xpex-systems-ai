@@ -1,0 +1,22 @@
+name: Discord Genesis 002 offline checks
+on:
+  push:
+    branches: [feat/discord-genesis-002]
+  pull_request:
+    branches: [feat/discord-genesis-001]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run offline planner and permission audit self-tests
+        run: |
+          node --check site/scripts/plan-discord-buyer-hub.mjs
+          node --check site/scripts/audit-discord-buyer-hub.mjs
+          node site/scripts/plan-discord-buyer-hub.mjs
+          node site/scripts/audit-discord-buyer-hub.mjs --self-test
