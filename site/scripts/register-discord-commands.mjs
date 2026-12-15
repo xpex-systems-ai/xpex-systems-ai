@@ -11,6 +11,22 @@ if(identityData.id!==app) throw Error('Bot credential does not match the institu
 const expectedEndpoint='https://xpex-systems-597pqiebj-xpex-neural.vercel.app/api/discord';
 console.log('Interaction endpoint matches expected:',identityData.interactions_endpoint_url===expectedEndpoint);
 
+// Verify access to the exact authorized guild before attempting any writes.
+const auth={Authorization:'Bot '+token};
+const guildProbe=await fetch('https://discord.com/api/v10/guilds/'+guild,{headers:auth});
+const guildBody=await guildProbe.json().catch(()=>({}));
+console.log('Authorized guild access:',guildProbe.status,'Discord code:',typeof guildBody.code==='number'?guildBody.code:'none');
+if(!guildProbe.ok || guildBody.id!==guild){
+  const memberships=await fetch('https://discord.com/api/v10/users/@me/guilds?limit=200',{headers:auth});
+  const data=await memberships.json().catch(()=>null);
+  if(memberships.ok && Array.isArray(data)) console.log('Visible guild count:',data.length,'Target listed:',data.some(x=>x.id===guild));
+  else console.log('Guild membership lookup HTTP:',memberships.status);
+  throw Error('Guild preflight failed. Confirm server ID and installation; no command writes attempted.');
+}
+const commandsProbe=await fetch('https://discord.com/api/v10/applications/'+app+'/guilds/'+guild+'/commands',{headers:auth});
+const commandsBody=await commandsProbe.json().catch(()=>null);
+console.log('Guild command read access:',commandsProbe.status,'Discord code:',typeof commandsBody?.code==='number'?commandsBody.code:'none');
+if(!commandsProbe.ok || !Array.isArray(commandsBody)) throw Error('Command access preflight failed. No writes attempted.');
 const commands=[
 {name:'validate',description:'Run a free synthetic JSON validation rehearsal',type:1,options:[{name:'scenario',description:'Choose synthetic sample',type:3,required:false,choices:[{name:'Valid JSON',value:'valid'},{name:'Invalid syntax',value:'syntax'},{name:'Missing id',value:'missing'}]}]},
 {name:'marketplace',description:'Discover XPeX products and their current maturity',type:1},
@@ -18,7 +34,7 @@ const commands=[
 ];
 for(const command of commands){
   const r=await fetch('https://discord.com/api/v10/applications/'+app+'/guilds/'+guild+'/commands',{method:'POST',headers:{Authorization:'Bot '+token,'Content-Type':'application/json'},body:JSON.stringify(command)});
-  if(!r.ok) throw Error('Command registration failed for '+command.name+': HTTP '+r.status);
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw Error('Command registration failed for '+command.name+': HTTP '+r.status+' Discord code '+(typeof e.code==='number'?e.code:'unknown'));}
   const result=await r.json();console.log('Registered',result.name,result.id);
 }
 
