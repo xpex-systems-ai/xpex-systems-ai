@@ -9,7 +9,7 @@ const identity=await fetch('https://discord.com/api/v10/oauth2/applications/@me'
 if(!identity.ok) throw Error('Discord application identity check failed: HTTP '+identity.status);
 const identityData=await identity.json();
 if(identityData.id!==app) throw Error('Bot credential does not match the institutional application.');
-const expectedEndpoint='https://xpex-systems-597pqiebj-xpex-neural.vercel.app/api/discord';
+const expectedEndpoint='https://xpex-systems-nw9yq4quy-xpex-neural.vercel.app/api/discord';
 console.log('Interaction endpoint matches expected:',identityData.interactions_endpoint_url===expectedEndpoint);
 if(identityData.interactions_endpoint_url!==expectedEndpoint) throw Error('Endpoint mismatch. No command writes attempted.');
 
