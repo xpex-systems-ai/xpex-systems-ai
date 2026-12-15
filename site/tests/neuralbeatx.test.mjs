@@ -43,11 +43,11 @@ test('each identity has a distinct profile with honest media and learning status
     assert.equal(image.toString('ascii',8,12),'WEBP');
     if (profile.lesson) {
       assert.match(html, /Revisão pedagógica pendente/);
-      assert.match(html, /Vídeo em preparação/);
-      assert.doesNotMatch(html, /suno.com|<audio|<video/);
+      assert.match(html, /<video controls playsinline/);
+      assert.doesNotMatch(html, /suno.com|<audio/);
     } else {
       assert.match(html, /27f93572be0d49bdb1bfb13ec1e8d967/);
-      assert.match(html, /Demo de 5 segundos/);
+      assert.match(html, /Demo de aproximadamente 5 segundos/);
       assert.match(html, /<video controls playsinline/);
       const video = await readFile(new URL('../public/media/neuralbeatx/nilo-demo.mp4', import.meta.url));
       assert.equal(video.toString('ascii', 4, 8), 'ftyp');

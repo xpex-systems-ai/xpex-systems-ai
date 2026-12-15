@@ -1,0 +1,31 @@
+1
+00:00:00,320 --> 00:00:01,900
+Olá, sou Helena Duarte,
+
+2
+00:00:02,220 --> 00:00:03,340
+educadora virtual da
+
+3
+00:00:03,560 --> 00:00:04,360
+XPeX Academy.
+
+4
+00:00:04,940 --> 00:00:06,120
+Vou te ajudar a entender
+
+5
+00:00:06,220 --> 00:00:07,380
+IA, estudar com
+
+6
+00:00:07,440 --> 00:00:08,840
+autonomia e usar a
+
+7
+00:00:08,900 --> 00:00:09,780
+tecnologia com
+
+8
+00:00:09,840 --> 00:00:10,980
+responsabilidade.
