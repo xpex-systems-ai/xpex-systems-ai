@@ -1,8 +1,8 @@
 // Run only by the authorized app owner, with secrets supplied locally or by a reviewed runner.
 const app='1582202229429895293';
 const token=process.env.DISCORD_BOT_TOKEN;
-const guild='1582129403381547113';
-const expectedGuildName='Servidor de Xpex systems ai-Agen';
+const guild='1582129658961330318';
+const expectedGuildName='XPeX Systems AI — Agent Hub';
 if(!token) throw Error('Set DISCORD_BOT_TOKEN securely in the authorized runner.');
 if(process.env.DISCORD_GUILD_ID && process.env.DISCORD_GUILD_ID!==guild) throw Error('Guild is not authorized for this pilot.');
 const identity=await fetch('https://discord.com/api/v10/oauth2/applications/@me',{headers:{Authorization:'Bot '+token}});
