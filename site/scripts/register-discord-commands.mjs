@@ -35,8 +35,12 @@ const commandsProbe=await fetch('https://discord.com/api/v10/applications/'+app+
 const commandsBody=await commandsProbe.json().catch(()=>null);
 console.log('Guild command read access:',commandsProbe.status,'Discord code:',typeof commandsBody?.code==='number'?commandsBody.code:'none');
 if(!commandsProbe.ok || !Array.isArray(commandsBody)) throw Error('Command access preflight failed. No writes attempted.');
+// Never advertise user input until the configured public endpoint reports support.
+const capability=await fetch(expectedEndpoint,{redirect:'error',signal:AbortSignal.timeout(10000)});
+const capabilityBody=await capability.json().catch(()=>null);
+if(!capability.ok||capabilityBody?.applicationId!==app||capabilityBody?.localSyntaxPreview!==true||capabilityBody?.maxJsonCharacters!==2000||capabilityBody?.paymentEnabled!==false) throw Error('Public endpoint has not been homologated for JSON input. Existing commands unchanged.');
 const commands=[
-{name:'validate',description:'Run a free synthetic JSON validation rehearsal',type:1,options:[{name:'scenario',description:'Choose synthetic sample',type:3,required:false,choices:[{name:'Valid JSON',value:'valid'},{name:'Invalid syntax',value:'syntax'},{name:'Missing id',value:'missing'}]}]},
+{name:'validate',description:'Validate sample JSON syntax or run a synthetic rehearsal',type:1,options:[{name:'json',description:'Non-sensitive sample JSON (max 2000 characters)',type:3,required:false,min_length:1,max_length:2000},{name:'scenario',description:'Choose synthetic sample',type:3,required:false,choices:[{name:'Valid JSON',value:'valid'},{name:'Invalid syntax',value:'syntax'},{name:'Missing id',value:'missing'}]}]},
 {name:'marketplace',description:'Discover XPeX products and their current maturity',type:1},
 {name:'pilot',description:'Find the contact for a non-billing pilot',type:1}
 ];
