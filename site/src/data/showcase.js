@@ -50,6 +50,14 @@ export const PLATFORMS = pillars.pillars.map(pillar => ({
   media: mediaFor(platformCopy[pillar.id].mediaId)
 }));
 
+PLATFORMS.push({
+  id: 'neuralbeatx', title: 'NeuralBeatX', category: 'Estúdio criativo', symbol: 'studio-ai',
+  summary: 'Artistas virtuais, educadores e personagens para marcas. Conheça Nilo da Laje, nossa primeira referência visual.',
+  access: 'Apresentação pública', status: 'Em desenvolvimento', environment: 'Conceito e demo',
+  href: '/?view=neuralbeatx', canonicalUrl: '/?view=neuralbeatx', action: 'Explorar NeuralBeatX',
+  media: { path: '/media/neuralbeatx/neuralbeatx-cover.webp', width: 800, height: 450, kind: 'CONCEPT_PREVIEW', alt: 'Conceito visual do artista virtual Nilo da Laje, da NeuralBeatX' }
+});
+
 const academyPlatform = PLATFORMS.find(platform => platform.id === 'xpex-academy');
 
 // Localized editorial copy. Runtime, source and system identity come from the registry.
