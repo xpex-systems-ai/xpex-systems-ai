@@ -45,7 +45,7 @@ test('public journeys, carousel accessibility and failures', { timeout: 120000 }
       assert.deepEqual(await page.locator('[data-showcase-rail]').evaluateAll(rails => rails.map(rail => rail.id)), railIds);
       assert.equal(await page.locator('#systems [data-showcase-item]').count(), 17);
       assert.equal(await page.locator('#agents [data-showcase-item]').count(), 10);
-      assert.equal(await page.locator('#ecosystem [data-showcase-item]').count(), 3);
+      assert.equal(await page.locator('#ecosystem [data-showcase-item]').count(), 4);
       const motion = page.locator('[data-motion]');
       const orbit = page.locator('.xp-orbit').first();
       assert.equal(await motion.getAttribute('aria-pressed'), 'true');
@@ -74,10 +74,16 @@ test('public journeys, carousel accessibility and failures', { timeout: 120000 }
 
       await page.getByRole('link', { name: 'Explorar ecossistema' }).click();
       assert.equal(new URL(page.url()).searchParams.get('view'), 'ecosystem');
-      assert.equal(await page.locator('#eco-three-pillars [data-showcase-item]').count(), 3);
+      assert.equal(await page.locator('#eco-three-pillars [data-showcase-item]').count(), 4);
       await page.locator('[data-eco-status]').filter({ hasText: /^(CONSULTADO|CONSULTA PARCIAL|INDISPONÍVEL) · consulta / }).waitFor({ timeout: 22000 });
       assert.equal(await page.locator('[data-eco-refresh]').isEnabled(), true);
       await snapshot(page, 'depois-ecossistema-desktop');
+
+      await page.goto(root + '/?view=neuralbeatx');
+      assert.equal(await page.locator('h2').filter({ hasText: 'Nilo da Laje' }).count(), 1);
+      assert.equal(await page.getByText('Demo não lançada.', { exact: false }).count(), 1);
+      await page.locator('img[src="/media/neuralbeatx/nilo-da-laje.webp"]').evaluate(image => image.decode());
+      await snapshot(page, 'neuralbeatx-nilo-desktop');
 
       for (const id of ['systems-command', 'wallet-command', 'audit-os', 'plugin-factory', 'studio-ai', 'api-fabric', 'academy']) {
         await page.goto(root + '/?system=' + id);
