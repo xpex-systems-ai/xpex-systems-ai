@@ -1,0 +1,23 @@
+name: Discord pilot command registration
+on:
+  push:
+    branches: [feat/discord-genesis-001]
+permissions:
+  contents: read
+jobs:
+  register:
+    if: "github.repository == 'xpex-systems-ai/xpex-systems-ai' && contains(github.event.head_commit.message, '[register-discord]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: discord-pilot
+    concurrency:
+      group: discord-pilot-registration
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Register three guild-only commands
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: node site/scripts/register-discord-commands.mjs
