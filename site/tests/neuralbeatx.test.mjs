@@ -52,8 +52,11 @@ test('each identity has a distinct profile with honest media and learning status
       assert.equal(video.toString('ascii', 4, 8), 'ftyp');
     } else if (profile.brand) {
       assert.match(html, /PORTFÓLIO CONCEITUAL/);
-      assert.match(html, /Vídeo em preparação/);
-      assert.doesNotMatch(html, /Meu lugar é você|<video|Revisão pedagógica pendente/);
+      assert.match(html, /<video controls playsinline/);
+      assert.match(html, /isabela-demo\.mp4/);
+      assert.match(html, /isabela-monteiro\.webp/);
+      assert.doesNotMatch(html, /Ver original no HeyGen|Vídeo em preparação/);
+      assert.doesNotMatch(html, /Meu lugar é você|Revisão pedagógica pendente/);
       for (const title of ['Publicidade de produtos','E-commerce','Campanhas digitais','Redes sociais']) assert.ok(html.includes(title));
       assert.match(html, /Nenhum anúncio veiculado/);
     } else {
@@ -70,7 +73,9 @@ test('each identity has a distinct profile with honest media and learning status
 test('Isabela has four commercial examples and a separate pilot identity', async () => {
   const {studioProfiles,studioPage}=await import('../src/neuralbeatx.js');
   assert.equal(studioProfiles['isabela-monteiro'].brand.examples.length,4);
-  assert.equal(studioProfiles['isabela-monteiro'].video,null);
+  assert.equal(studioProfiles['isabela-monteiro'].video.duration,15);
+  const media = await readFile(new URL('../public' + studioProfiles['isabela-monteiro'].video.src, import.meta.url));
+  assert.equal(media.toString('ascii',4,8),'ftyp');
   assert.match(studioPage(),/profile=isabela-monteiro/);
   assert.match(studioPage('isabela-monteiro'),/NeuralBeatX Brand Studio/);
 });

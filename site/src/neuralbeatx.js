@@ -37,7 +37,7 @@ export const studioProfiles = {
     "Redes sociais: Reels, Stories e vídeos curtos para marcas"
   ],
   "status": "Identidade aprovada · piloto comercial",
-  "video": null,
+  "video": {"src": "/media/neuralbeatx/isabela-demo.mp4", "poster": "/media/neuralbeatx/isabela-monteiro.webp", "title": "Conheça Isabela Monteiro", "duration": 15, "width": 768, "height": 1344},
   "script": "Olá! Eu sou Isabela Monteiro, apresentadora virtual do NeuralBeatX Brand Studio. Minha especialidade é apresentar produtos, criar conceitos para campanhas digitais e ajudar marcas a comunicar seu valor no e-commerce e nas redes sociais. Vamos transformar seu briefing em uma história que conecta?",
   "brand": {
     "division": "NeuralBeatX Brand Studio",
@@ -80,7 +80,7 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const portrait = (id, name) => `<img class="nbx-portrait" src="/media/neuralbeatx/${id}.webp" alt="${esc(name)}, personagem virtual criado com IA — conceito visual" width="${id==='isabela-monteiro'?255:1086}" height="${id==='isabela-monteiro'?340:1448}" decoding="async">`;
 const button = (url, text) => `<a class="xp-button" href="${esc(url)}">${esc(text)} →</a>`;
 function videoBlock(p) {
-  if (p.video) return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">DEMO AUDIOVISUAL</p><h2 id="nbx-video-title">${esc(p.video.title)}</h2><video controls playsinline preload="metadata" poster="${esc(p.video.poster)}" width="${p.lesson ? 720 : 768}" height="${p.lesson ? 1280 : 1024}" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px" aria-label="Demo de apresentação de ${esc(p.name)}"><source src="${esc(p.video.src)}" type="video/mp4">Seu navegador não reproduz este vídeo.</video><p>Demo de ${p.video.duration} segundos. Personagem virtual criado com IA, com marca do provedor preservada. ${p.lesson ? 'Apresentação demonstrativa do educador virtual.' : 'Demonstração audiovisual, sem lançamento musical.'}</p><a class="xp-link" href="${p.video.url}" target="_blank" rel="noopener noreferrer">Ver original no HeyGen ↗</a></section>`;
+  if (p.video) return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">DEMO AUDIOVISUAL</p><h2 id="nbx-video-title">${esc(p.video.title)}</h2><video controls playsinline preload="metadata" poster="${esc(p.video.poster)}" width="${p.video.width ?? (p.lesson ? 720 : 768)}" height="${p.video.height ?? (p.lesson ? 1280 : 1024)}" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px" aria-label="Demo de apresentação de ${esc(p.name)}"><source src="${esc(p.video.src)}" type="video/mp4">Seu navegador não reproduz este vídeo.</video><p>Demo de ${p.video.duration} segundos. Personagem virtual criado com IA, com marca do provedor preservada. ${p.lesson ? 'Apresentação demonstrativa do educador virtual.' : 'Demonstração audiovisual, sem lançamento musical.'}</p>${p.video.url ? `<a class="xp-link" href="${esc(p.video.url)}" target="_blank" rel="noopener noreferrer">Ver original no HeyGen ↗</a>` : ""}</section>`;
   return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">APRESENTAÇÃO EM VÍDEO</p><h2 id="nbx-video-title">Conheça ${esc(p.name)}</h2><p>Vídeo em preparação. A voz e a interpretação serão avaliadas antes da publicação.</p><details><summary>Texto da apresentação</summary><p>${esc(p.script)}</p></details></section>`;
 }
 function brandBlock(b) {
