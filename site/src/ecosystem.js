@@ -47,8 +47,8 @@ export function ecosystemThreePillars() {
   const items = PLATFORMS.map(platform => platform.id === 'xpex-company' ?
     { ...platform, href: '/', action: 'Explorar a empresa' } : platform);
   return showcaseRail({
-    id: 'eco-three-pillars', label: 'Plataformas', title: 'Três portas de entrada', items,
-    summary: 'A empresa, o Portfólio e a Academy têm acessos independentes. Consulte as fontes e o estado de cada ambiente.'
+    id: 'eco-three-pillars', label: 'Plataformas', title: 'Quatro portas de entrada', items,
+    summary: 'A empresa, o Portfólio, a Academy e o NeuralBeatX têm acessos independentes. Consulte as fontes e o estado de cada ambiente.'
   });
 }
 

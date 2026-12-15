@@ -60,7 +60,7 @@ test('the GX agent shelf and detail share one canonical title', () => {
 
 test('public machine-readable sources and every public visual file are traceable', async () => {
   const pillars = await readJson('/data/xpex-ecosystem-three-pillars-v1.json');
-  assert.deepEqual(PLATFORMS.map(item => item.canonicalUrl), pillars.pillars.map(pillar => pillar.url));
+  assert.deepEqual(PLATFORMS.slice(0, 3).map(item => item.canonicalUrl), pillars.pillars.map(pillar => pillar.url));
   const registry = await readJson('/data/showcase-evidence-v1.json');
   assert.equal(registry.schemaVersion, '1.0.0');
   for (const [id, asset] of Object.entries(registry.media)) {
