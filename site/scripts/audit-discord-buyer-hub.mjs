@@ -40,7 +40,7 @@ function auditBot({guild,bot,member,channels},expectedGuild,expectedName) {
 }
 
 function selfTest(audit) {
-  const id='1582129403381547113',name='test',botId='111111111111111111',role='222222222222222222',channel='333333333333333333',owner='444444444444444444';
+  const id='1582129658961330318',name='test',botId='111111111111111111',role='222222222222222222',channel='333333333333333333',owner='444444444444444444';
   const snapshot={guild:{id,name,owner_id:owner,roles:[{id,permissions:'1024'},{id:role,permissions:'16'}]},bot:{id:botId,bot:true},member:{user:{id:botId},roles:[role]},channels:[{id:channel,permission_overwrites:[]}]};
   let passed=0;const check=(ok)=>{if(!ok)throw Error('Assertion failed '+(passed+1));passed++};const rejects=(fn)=>{let failed=false;try{fn()}catch{failed=true}check(failed)};
   const run=s=>audit(s,id,name);
