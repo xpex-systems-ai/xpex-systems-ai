@@ -1,8 +1,8 @@
 import { createPublicKey, verify } from 'node:crypto';
 import { rehearse } from '../src/agent-buyer-hub.js';
 
-const APP_ID = '1582134477822496993';
-const PUBLIC_KEY = '4a29f7ed3ce27483fe073ae4581720f50d60cfa317e00f9d91d74a2fc5b5591f';
+const APP_ID = '1582202229429895293';
+const PUBLIC_KEY = '3c491796290be273a009f1ca539878b4a7d698b93d5f5fce41868d900e452ae6';
 const MAX_BYTES = 65536;
 const MAX_SKEW_SECONDS = 300;
 const SITE = 'https://xpex-systems-ai.vercel.app';
@@ -15,7 +15,7 @@ export function createHandler({appId=APP_ID, publicKey=PUBLIC_KEY, now=()=>Date.
   if (!/^[a-f0-9]{64}$/i.test(publicKey)) throw new Error('Invalid Discord public key');
   const key = createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from(publicKey,'hex')]),format:'der',type:'spki'});
   return async function fetch(request) {
-    if(request.method === 'GET') return json({service:'GXEON Intelligence',mode:'preview_non_financial',commands:['validate','marketplace','pilot'],paymentEnabled:false});
+    if(request.method === 'GET') return json({service:'GXEON Intelligence',applicationId:appId,mode:'preview_non_financial',commands:['validate','marketplace','pilot'],paymentEnabled:false});
     if(request.method !== 'POST') return json({error:'METHOD_NOT_ALLOWED'},405);
     const sig = request.headers.get('x-signature-ed25519') || '';
     const ts = request.headers.get('x-signature-timestamp') || '';
