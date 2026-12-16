@@ -53,8 +53,11 @@ test('each identity has a distinct profile with honest media and learning status
       assert.equal(video.toString('ascii', 4, 8), 'ftyp');
     } else if (id === 'rafael-torres') {
       assert.match(html, /PORTFÓLIO CONCEITUAL/);
-      assert.match(html, /Vídeo em preparação/);
-      assert.doesNotMatch(html, /<video|isabela-demo|Meu lugar é você|Revisão pedagógica pendente/);
+      assert.match(html, /<video controls playsinline/);
+      assert.match(html, /Apresentador virtual criado com IA/);
+      assert.match(html, /rafael-demo\.mp4/);
+      assert.match(html, /<track kind="captions"[^>]*srclang="pt-BR"/);
+      assert.doesNotMatch(html, /Vídeo em preparação|isabela-demo|Apresentadora virtual|Meu lugar é você|Revisão pedagógica pendente/);
     } else if (profile.brand) {
       assert.match(html, /PORTFÓLIO CONCEITUAL/);
       assert.match(html, /<video controls playsinline/);
@@ -90,7 +93,19 @@ test('Rafael has a distinct enterprise portfolio and a readable pilot script', a
   const p = studioProfiles['rafael-torres'];
   const html = studioPage('rafael-torres');
   assert.equal(p.brand.examples.length, 4);
-  assert.equal(p.video, null);
+  assert.equal(p.video.duration, 15);
+  for (const url of [p.video.src, p.video.poster, p.video.captions]) {
+    assert.ok(html.includes(url));
+    assert.ok(url.startsWith('/media/neuralbeatx/rafael-demo.'));
+  }
+  const asset = url => readFile(new URL('../public' + url, import.meta.url));
+  const media = await asset(p.video.src);
+  assert.equal(media.toString('ascii',4,8), 'ftyp');
+  assert.equal((await asset(p.video.poster)).toString('ascii',8,12), 'WEBP');
+  const vtt = (await asset(p.video.captions)).toString();
+  assert.match(vtt, /^WEBVTT/);
+  const speech = vtt.split('\n').filter(line => line && !line.includes('-->') && line !== 'WEBVTT').join(' ');
+  assert.equal(speech, p.script);
   assert.match(studioPage('isabela-monteiro'), /profile=rafael-torres/);
   assert.match(html, /profile=isabela-monteiro/);
   for (const title of ['Apresentação institucional', 'Demonstração de produto tecnológico', 'Apresentação comercial B2B', 'Comunicação corporativa']) assert.ok(html.includes(title));

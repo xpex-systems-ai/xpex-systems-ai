@@ -117,7 +117,20 @@ test('public journeys, carousel accessibility and failures', { timeout: 120000 }
       await portrait.evaluate(image => image.decode());
       assert.ok(await portrait.evaluate(image => image.naturalWidth >= 1040));
       assert.equal(await page.locator('.nbx-brand-examples article').count(), 4);
-      assert.equal(await page.locator('.nbx-video video').count(), 0);
+      const rafael = page.getByLabel('Demo de apresentação de Rafael Torres');
+      assert.equal(await rafael.locator('source').getAttribute('src'), '/media/neuralbeatx/rafael-demo.mp4');
+      await rafael.scrollIntoViewIfNeeded();
+      const frame = await rafael.boundingBox();
+      assert.ok(frame && frame.x >= 0 && frame.width > 0 && frame.x + frame.width <= 390 && frame.height <= 844);
+      assert.ok(await rafael.evaluate(v => v.controls && v.playsInline && !v.autoplay));
+      if (await rafael.evaluate(v => !!v.canPlayType('video/mp4; codecs="avc1.4D401F, mp4a.40.2"'))) {
+        await rafael.evaluate(async v => { v.textTracks[0].mode = 'hidden'; v.muted = true; await v.play(); });
+        await page.waitForFunction(() => {
+          const v = document.querySelector('.nbx-video video');
+          return v.currentTime > 0.3 && v.textTracks[0].cues?.length === 6;
+        }, null, {timeout: 10000});
+        assert.deepEqual(await rafael.evaluate(v => { v.pause(); return [v.videoWidth, v.videoHeight, Math.round(v.duration)]; }), [480, 840, 15]);
+      }
       await page.getByText('Texto da apresentação', { exact: true }).click();
       assert.ok(await page.locator('.nbx-video details p').isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Rafael profile overflows on mobile');
