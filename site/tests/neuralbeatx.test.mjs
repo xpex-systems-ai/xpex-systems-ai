@@ -20,14 +20,15 @@ test('fourth platform uses the shared card and an internal destination', async (
   }
 });
 
-test('studio distinguishes the Nilo demo from planned fronts and released music', () => {
+test('studio distinguishes the Nilo demo and the two brand presenters', () => {
   const html = neuralbeatxPage();
   assert.match(html, /Nilo da Laje/);
   assert.match(html, /Demo não lançada/);
   assert.match(html, /Artistas virtuais/);
   assert.match(html, /Educadores virtuais/);
   assert.match(html, /Personagens para marcas/);
-  assert.match(html, /Frente planejada/);
+  assert.match(html, /Isabela Monteiro apresenta produtos/);
+  assert.match(html, /Rafael Torres apresenta empresas/);
   assert.doesNotMatch(html, /<audio|<iframe|href="#"/);
 });
 
@@ -50,6 +51,10 @@ test('each identity has a distinct profile with honest media and learning status
       assert.ok(html.includes(profile.name));
       const video = await readFile(new URL('../public' + profile.video.src, import.meta.url));
       assert.equal(video.toString('ascii', 4, 8), 'ftyp');
+    } else if (id === 'rafael-torres') {
+      assert.match(html, /PORTFÓLIO CONCEITUAL/);
+      assert.match(html, /Vídeo em preparação/);
+      assert.doesNotMatch(html, /<video|isabela-demo|Meu lugar é você|Revisão pedagógica pendente/);
     } else if (profile.brand) {
       assert.match(html, /PORTFÓLIO CONCEITUAL/);
       assert.match(html, /<video controls playsinline/);
@@ -78,4 +83,19 @@ test('Isabela has four commercial examples and a separate pilot identity', async
   assert.equal(media.toString('ascii',4,8),'ftyp');
   assert.match(studioPage(),/profile=isabela-monteiro/);
   assert.match(studioPage('isabela-monteiro'),/NeuralBeatX Brand Studio/);
+});
+
+test('Rafael has a distinct enterprise portfolio and a readable pilot script', async () => {
+  const {studioProfiles, studioPage} = await import('../src/neuralbeatx.js');
+  const p = studioProfiles['rafael-torres'];
+  const html = studioPage('rafael-torres');
+  assert.equal(p.brand.examples.length, 4);
+  assert.equal(p.video, null);
+  assert.match(studioPage('isabela-monteiro'), /profile=rafael-torres/);
+  assert.match(html, /profile=isabela-monteiro/);
+  for (const title of ['Apresentação institucional', 'Demonstração de produto tecnológico', 'Apresentação comercial B2B', 'Comunicação corporativa']) assert.ok(html.includes(title));
+  assert.ok(html.includes(p.script));
+  assert.ok(html.includes(p.brand.collaboration));
+  assert.match(html, /Exemplos fictícios em texto/);
+  assert.doesNotMatch(html, /garrafa de uso diário|Nenhum anúncio veiculado/);
 });

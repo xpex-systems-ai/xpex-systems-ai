@@ -110,7 +110,20 @@ test('public journeys, carousel accessibility and failures', { timeout: 120000 }
         t.diagnostic('Browser lacks H.264/AAC. Only layout and controls were tested.');
       }
       await snapshot(page, 'neuralbeatx-isabela-mobile');
+      await page.getByRole('link', { name: 'Rafael Torres →', exact: true }).click();
+      assert.equal(new URL(page.url()).searchParams.get('profile'), 'rafael-torres');
+      assert.equal(await page.locator('h1').innerText(), 'Rafael Torres');
+      const portrait = page.locator('img[src="/media/neuralbeatx/rafael-torres.webp"]');
+      await portrait.evaluate(image => image.decode());
+      assert.ok(await portrait.evaluate(image => image.naturalWidth >= 1040));
+      assert.equal(await page.locator('.nbx-brand-examples article').count(), 4);
+      assert.equal(await page.locator('.nbx-video video').count(), 0);
+      await page.getByText('Texto da apresentação', { exact: true }).click();
+      assert.ok(await page.locator('.nbx-video details p').isVisible());
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Rafael profile overflows on mobile');
+      await snapshot(page, 'neuralbeatx-rafael-mobile');
       await page.setViewportSize({ width: 1440, height: 850 });
+      await snapshot(page, 'neuralbeatx-rafael-desktop');
 
 
       for (const id of ['systems-command', 'wallet-command', 'audit-os', 'plugin-factory', 'studio-ai', 'api-fabric', 'academy']) {
