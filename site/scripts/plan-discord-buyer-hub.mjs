@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-export const targetGuild = '1582129403381547113';
-export const targetName = 'Servidor de Xpex systems ai-Agen';
+export const targetGuild = '1582129658961330318';
+export const targetName = 'XPeX Systems AI — Agent Hub';
 export const blueprint = Object.freeze([
   ['START HERE', ['welcome','rules','announcements']],
   ['BUYER LAB', ['json-validate','integration-help','pilot-requests']],
