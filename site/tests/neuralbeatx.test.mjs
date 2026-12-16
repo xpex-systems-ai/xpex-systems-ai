@@ -55,7 +55,7 @@ test('each identity has a distinct profile with honest media and learning status
       assert.match(html, /<video controls playsinline/);
       assert.match(html, /isabela-demo\.mp4/);
       assert.match(html, /isabela-monteiro\.webp/);
-      assert.doesNotMatch(html, /Ver original no HeyGen|Vídeo em preparação/);
+      assert.doesNotMatch(html, /Ver original no HeyGen|Vídeo em preparação|sem lançamento musical|vídeo finalizado/);
       assert.doesNotMatch(html, /Meu lugar é você|Revisão pedagógica pendente/);
       for (const title of ['Publicidade de produtos','E-commerce','Campanhas digitais','Redes sociais']) assert.ok(html.includes(title));
       assert.match(html, /Nenhum anúncio veiculado/);
