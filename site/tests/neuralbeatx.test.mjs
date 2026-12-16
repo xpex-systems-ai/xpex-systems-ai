@@ -99,3 +99,13 @@ test('Rafael has a distinct enterprise portfolio and a readable pilot script', a
   assert.match(html, /Exemplos fictícios em texto/);
   assert.doesNotMatch(html, /garrafa de uso diário|Nenhum anúncio veiculado/);
 });
+
+
+test('NeuralBeatX profiles expose an honest local live-room preview', () => {
+  const html = neuralbeatxPage('isabela-monteiro');
+  assert.match(html, /NEURALBEATX LIVE \/ PRÉVIA INTERATIVA/);
+  assert.match(html, /não inicia vídeo, microfone, câmera, IA externa, gravação ou atendimento comercial/);
+  assert.match(html, /data-nbx-live/);
+  assert.match(neuralbeatxPage(), /Escolha uma entidade/);
+  assert.match(neuralbeatxPage(), /Prévia de produto/);
+});
