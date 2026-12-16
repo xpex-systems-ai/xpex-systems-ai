@@ -93,12 +93,33 @@ test('public journeys, carousel accessibility and failures', { timeout: 120000 }
       await snapshot(page, 'neuralbeatx-isabela-desktop');
       await page.setViewportSize({ width: 390, height: 844 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Isabela profile overflows on mobile');
+      const clip = page.getByLabel('Demo de apresentação de Isabela Monteiro');
+      await clip.scrollIntoViewIfNeeded();
+      const bounds = await clip.boundingBox();
+      assert.ok(bounds && bounds.width > 0 && bounds.height <= 844 && bounds.x >= 0 && bounds.x + bounds.width <= 390);
+      assert.equal(await clip.locator('source').getAttribute('src'), '/media/neuralbeatx/isabela-demo.mp4');
+      assert.ok(await clip.evaluate(v => v.controls && v.playsInline && !v.autoplay));
+      // Playwright Chromium builds without proprietary codecs can still test layout and controls.
+      if (await clip.evaluate(v => !!v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'))) {
+        await clip.evaluate(async v => { v.muted = true; await v.play(); });
+        await page.waitForFunction(() => document.querySelector('.nbx-video video')?.currentTime > 0.3, null, {timeout: 10000});
+        const media = await clip.evaluate(v => { v.pause(); return [v.videoWidth, v.videoHeight, Math.round(v.duration)]; });
+        assert.deepEqual(media, [480, 840, 15]);
+        t.diagnostic('Isabela playback verified at 390x844');
+      } else {
+        t.diagnostic('Browser lacks H.264/AAC. Only layout and controls were tested.');
+      }
       await snapshot(page, 'neuralbeatx-isabela-mobile');
       await page.getByRole('link', { name: 'Rafael Torres →', exact: true }).click();
       assert.equal(new URL(page.url()).searchParams.get('profile'), 'rafael-torres');
       assert.equal(await page.locator('h1').innerText(), 'Rafael Torres');
-      await page.locator('img[src="/media/neuralbeatx/rafael-torres.webp"]').evaluate(image => image.decode());
+      const portrait = page.locator('img[src="/media/neuralbeatx/rafael-torres.webp"]');
+      await portrait.evaluate(image => image.decode());
+      assert.ok(await portrait.evaluate(image => image.naturalWidth >= 1040));
       assert.equal(await page.locator('.nbx-brand-examples article').count(), 4);
+      assert.equal(await page.locator('.nbx-video video').count(), 0);
+      await page.getByText('Texto da apresentação', { exact: true }).click();
+      assert.ok(await page.locator('.nbx-video details p').isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Rafael profile overflows on mobile');
       await snapshot(page, 'neuralbeatx-rafael-mobile');
       await page.setViewportSize({ width: 1440, height: 850 });
