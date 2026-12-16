@@ -87,8 +87,15 @@ export const studioProfiles = {
       "Orientar a equipe em treinamentos e comunicados internos"
     ],
     "status": "Piloto empresarial · NeuralBeatX Brand Studio",
-    "video": null,
-    "script": "Olá, eu sou Rafael Torres, apresentador virtual da XPeX. Sua empresa tem uma solução que leva tempo para explicar? Eu mostro como ela funciona, quem pode usá-la e qual é o próximo passo.",
+    "video": {
+      "src": "/media/neuralbeatx/rafael-demo.mp4",
+      "poster": "/media/neuralbeatx/rafael-demo.webp",
+      "captions": "/media/neuralbeatx/rafael-demo.vtt",
+      "title": "Conheça Rafael Torres",
+      "description": "Apresentador virtual criado com IA para vídeos institucionais e demonstrações de produtos.",
+      "duration": 15, "width": 480, "height": 840
+    },
+    "script": "Eu sou Rafael Torres, apresentador virtual da NeuralBeatX. Apresento sua empresa e mostro como seu produto funciona na prática. Traduzo tecnologia em propostas claras para quem toma decisões.",
     "brand": {
       "division": "NeuralBeatX Brand Studio",
       "tone": "Rafael fala em português brasileiro, com tom consultivo e direto. Para uma diretoria, destaca a decisão em pauta. Para a equipe, mostra o que fazer.",
@@ -131,7 +138,11 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const portrait = (id, name) => `<img class="nbx-portrait" src="/media/neuralbeatx/${id}.webp" alt="${esc(name)}, personagem virtual criado com IA — conceito visual" width="${id === 'rafael-torres' ? 1122 : 1086}" height="${id === 'rafael-torres' ? 1402 : 1448}" decoding="async">`;
 const button = (url, text) => `<a class="xp-button" href="${esc(url)}">${esc(text)} →</a>`;
 function videoBlock(p) {
-  if (p.video) return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">DEMO AUDIOVISUAL</p><h2 id="nbx-video-title">${esc(p.video.title)}</h2><video controls playsinline preload="metadata" poster="${esc(p.video.poster)}" width="${p.video.width ?? (p.lesson ? 720 : 768)}" height="${p.video.height ?? (p.lesson ? 1280 : 1024)}" style="display:block;width:100%;max-width:${p.brand ? 'min(480px,44svh)' : '520px'};height:auto;border-radius:16px" aria-label="Demo de apresentação de ${esc(p.name)}"><source src="${esc(p.video.src)}" type="video/mp4">Seu navegador não reproduz este vídeo.</video><p>Demo de ${p.video.duration} segundos. ${p.brand ? 'Apresentadora virtual criada com IA para vídeos de produtos e campanhas digitais.' : 'Personagem virtual criado com IA, com marca do provedor preservada. ' + (p.lesson ? 'Apresentação demonstrativa do educador virtual.' : 'Demonstração audiovisual, sem lançamento musical.')}</p>${p.video.url ? `<a class="xp-link" href="${esc(p.video.url)}" target="_blank" rel="noopener noreferrer">Ver original no HeyGen ↗</a>` : ""}</section>`;
+  const track = p.video?.captions
+    ? `<track kind="captions" src="${esc(p.video.captions)}" srclang="pt-BR" label="Português (Brasil)">` : '';
+  const transcript = track && p.script
+    ? `<details><summary>Texto da apresentação</summary><p>${esc(p.script)}</p></details>` : '';
+  if (p.video) return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">DEMO AUDIOVISUAL</p><h2 id="nbx-video-title">${esc(p.video.title)}</h2><video controls playsinline preload="metadata" poster="${esc(p.video.poster)}" width="${p.video.width ?? (p.lesson ? 720 : 768)}" height="${p.video.height ?? (p.lesson ? 1280 : 1024)}" style="display:block;width:100%;max-width:${p.brand ? 'min(480px,44svh)' : '520px'};height:auto;border-radius:16px" aria-label="Demo de apresentação de ${esc(p.name)}"><source src="${esc(p.video.src)}" type="video/mp4">${track}Seu navegador não reproduz este vídeo.</video><p>Demo de ${p.video.duration} segundos. ${p.video.description ? esc(p.video.description) : p.brand ? 'Apresentadora virtual criada com IA para vídeos de produtos e campanhas digitais.' : 'Personagem virtual criado com IA, com marca do provedor preservada. ' + (p.lesson ? 'Apresentação demonstrativa do educador virtual.' : 'Demonstração audiovisual, sem lançamento musical.')}</p>${p.video.url ? `<a class="xp-link" href="${esc(p.video.url)}" target="_blank" rel="noopener noreferrer">Ver original no HeyGen ↗</a>` : ""}${transcript}</section>`;
   return `<section class="nbx-video" aria-labelledby="nbx-video-title"><p class="xp-kicker">APRESENTAÇÃO EM VÍDEO</p><h2 id="nbx-video-title">Conheça ${esc(p.name)}</h2><p>Vídeo em preparação. A voz e a interpretação serão avaliadas antes da publicação.</p><details><summary>Texto da apresentação</summary><p>${esc(p.script)}</p></details></section>`;
 }
 function brandBlock(b) {
