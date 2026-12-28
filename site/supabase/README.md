@@ -1,32 +1,44 @@
-# GENESIS 041 — PostgreSQL/Supabase quota pilot
-Origin: PR77 G037, commit 2f6863805ad1d3797e9da08b690cf1e24a612a64.
-No production settings or hosted database have changed.
+# GENESIS 043 — scoped PostgreSQL quota and retention
+G041/G042 proved the atomic quota; G043 adds strict database roles and retention.
+Apply the G041 and G043 SQL files only in a new, specifically authorized preview;
+they are candidate SQL, not applied to any hosted database.
 
-The existing Redis REST backend remains the default. The new server-only
-adapter is selected explicitly with GX_RATE_LIMIT_BACKEND=supabase:
-- GX_RATE_LIMIT_SUPABASE_URL: HTTPS origin of a dedicated authorized Supabase project.
-- GX_RATE_LIMIT_SUPABASE_SERVICE_KEY: server-only secret key or legacy service-role JWT.
+Redis REST remains the default. Select the Supabase backend explicitly with:
+- GX_RATE_LIMIT_BACKEND=supabase
+- GX_RATE_LIMIT_SUPABASE_URL: HTTPS origin of an isolated Supabase project.
+- GX_RATE_LIMIT_SUPABASE_PUBLISHABLE_KEY: project publishable key (not an admin key).
+- GX_RATE_LIMIT_SUPABASE_ACCESS_TOKEN: short-lived provider-signed server token.
 - GX_RATE_LIMIT_NAMESPACE: operator-controlled slug, 1–40 lowercase letters/digits/hyphens.
-- GX_RATE_LIMIT_HMAC_KEY: random 32-byte hex key, kept in server-side secret store.
-- Never configure Redis and Supabase variables together; mixed configuration fails closed.
+- GX_RATE_LIMIT_HMAC_KEY: random 32-byte hex key, server-side secret storage only.
+Never mix Redis and Supabase settings. The previous broad service key now rejects.
+The token must name gx_quota_preview, gx_quota_production or gx_quota_local,
+matching the environment; token decoding is only a config check. The trusted
+host verifies the signature, expiry, issuer and role mapping. No signing key,
+JWT synthesis or token generation mechanism has been deployed. Before live
+deployment, verify authorized provider token issuance, secure refresh/rotation,
+audience, correct role assignment and rejection of ordinary users. Never grant
+quota roles through user-editable metadata. No host auth hook is assumed active.
 
-Do not use a service-role key in a browser, source file, CI log, or project containing
-unrelated data. The database migration is a proposed fresh-project schema; use an
-isolated disposable lab first. Before hosted deployment verify API exposed schemas,
-roles, grants and RLS on the actual project. No SECURITY DEFINER function is used.
-The invoker RPC is restricted to service_role, and the table is in a private schema.
-A dedicated server identity with minimal permissions should be evaluated prior to
-production; the project-wide service-role credential is not a least privilege role.
+The table stays in a non-exposed private schema; the public RPC uses SECURITY
+INVOKER. Role grants and RLS limit each role to its own environment; update
+privileges cover count only, delete only expired records. Service_role,
+anon and authenticated cannot execute the quota RPC. The restricted runtime
+can manipulate its own quota table via direct SQL if it has access to that
+database role; it cannot access other environments or unrelated private data.
+Maintain the private schema outside PostgREST's exposed schemas.
 
-Each scope (preview/production/local plus namespace) admits 15 requests per
-pseudonymous identity in 5 minutes, with a hard cap of 4096 live identities per
-scope. A transaction-scoped advisory lock serializes admission, expiry and capacity
-checks; the database clock is authoritative. Expired rows are removed on admission
-in the same scope. **Idle expiration cleanup is not automated:** a production
-retention policy requires a verified safe scheduled cleanup and deletion testing.
-No raw IP is stored. No fallback to a per-process counter in managed mode.
-Transport and database errors fail closed; 1500ms timeout is unchanged.
-No live PostgREST, concurrency across separate DB sessions, or live latency claim
-is made from embedded PostgreSQL. Next: genuine disposable PostgreSQL CI with
-separate connections, bounded timeout and outage, then a dedicated authorized
-Supabase preview if available. Independent review and production gates remain.
+The cleanup role can read only expiry/namespace of expired rows and delete
+expired rows; it cannot read pseudonyms, admit traffic or modify active quotas.
+Cleanup takes the same scoped transaction lock as admission, skipping busy
+scopes, with a bounded 32-scope sweep. PostgreSQL clock governs expiry.
+For a hosted preview, schedule a 1-minute pg_cron job under a separately
+authorized restricted login inheriting gx_quota_cleanup (never postgres or an
+admin service key); validate actual scheduling role and logs, cleanup lag and
+failure alerts. Hosted scheduling syntax/permissions depend on project
+configuration; CI uses a 1-second accelerated schedule only. Hosted Cron
+activation and identity provisioning are not authorized here.
+
+15 requests per identity/5 min, 4096 live identities per scope, no raw IP, no
+managed mode fallback. 1500ms HTTP timeout unchanged. Remaining: real
+Supabase PostgREST signature/roles/latency and token renewal, eligible dedicated
+preview, independent reviewer, operational hosting/Enterprise continuity.

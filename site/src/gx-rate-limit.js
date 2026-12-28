@@ -6,7 +6,7 @@ const localKey = randomBytes(32);
 const MAX_CLIENTS = 4096;
 const WINDOW_MS = 300000;
 const MAX_REQUESTS = 15;
-const endpointKeys = ['GX_RATE_LIMIT_REST_URL', 'GX_RATE_LIMIT_REST_TOKEN', 'GX_RATE_LIMIT_HMAC_KEY', 'GX_RATE_LIMIT_NAMESPACE', 'GX_RATE_LIMIT_BACKEND', 'GX_RATE_LIMIT_SUPABASE_URL', 'GX_RATE_LIMIT_SUPABASE_SERVICE_KEY'];
+const endpointKeys = ['GX_RATE_LIMIT_REST_URL', 'GX_RATE_LIMIT_REST_TOKEN', 'GX_RATE_LIMIT_HMAC_KEY', 'GX_RATE_LIMIT_NAMESPACE', 'GX_RATE_LIMIT_BACKEND', 'GX_RATE_LIMIT_SUPABASE_URL', 'GX_RATE_LIMIT_SUPABASE_SERVICE_KEY', 'GX_RATE_LIMIT_SUPABASE_PUBLISHABLE_KEY', 'GX_RATE_LIMIT_SUPABASE_ACCESS_TOKEN'];
 
 // The two keys share a cluster hash tag. All transitions are performed atomically
 // on the backing datastore. TIME is the datastore clock, never the caller's.
@@ -95,7 +95,8 @@ function supabaseConfig(env) {
     if (origin.protocol !== 'https:' || !/^[a-z0-9]+\.supabase\.co$/.test(origin.hostname) ||
         origin.port || origin.username || origin.password || origin.pathname !== '/' ||
         origin.search || origin.hash) return null;
-    const token = env.GX_RATE_LIMIT_SUPABASE_SERVICE_KEY;
+    const token = env.GX_RATE_LIMIT_SUPABASE_ACCESS_TOKEN;
+    const apiKey = env.GX_RATE_LIMIT_SUPABASE_PUBLISHABLE_KEY;
     const secret = env.GX_RATE_LIMIT_HMAC_KEY;
     const namespace = env.GX_RATE_LIMIT_NAMESPACE;
     if (typeof token !== 'string' || !token.length || token.length > 4096 ||
@@ -104,15 +105,24 @@ function supabaseConfig(env) {
     if (typeof namespace !== 'string' || !/^[a-z0-9-]{1,40}$/.test(namespace)) return null;
     const environment = ['preview','production'].includes(env.VERCEL_ENV)
       ? env.VERCEL_ENV : (env.NODE_ENV === 'production' ? 'production' : 'local');
+    if (env.GX_RATE_LIMIT_SUPABASE_SERVICE_KEY !== undefined ||
+        typeof apiKey !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]{8,200}$/.test(apiKey)) return null;
+    // This decode is a fail-closed configuration check ONLY. The provider must
+    // cryptographically verify the token and map the signed role on every request.
+    const parts=token.split('.');
+    if (parts.length!==3 || parts.some(p=>! /^[A-Za-z0-9_-]+$/.test(p))) return null;
+    const claims=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'));
+    if (claims.role!=='gx_quota_'+environment || !Number.isSafeInteger(claims.exp) ||
+        claims.exp<=Math.floor(Date.now()/1000)) return null;
     return {backend:'supabase', endpoint:new URL('/rest/v1/rpc/gx_quota_admit_v1',origin),
-      token,key:Buffer.from(secret,'hex'),namespace:environment+'-'+namespace};
+      token,apiKey,key:Buffer.from(secret,'hex'),namespace:environment+'-'+namespace};
   } catch { return null; }
 }
 
 function config(env) {
   const backend=env.GX_RATE_LIMIT_BACKEND ?? 'redis';
   const redisSet=env.GX_RATE_LIMIT_REST_URL !== undefined || env.GX_RATE_LIMIT_REST_TOKEN !== undefined;
-  const supabaseSet=env.GX_RATE_LIMIT_SUPABASE_URL !== undefined || env.GX_RATE_LIMIT_SUPABASE_SERVICE_KEY !== undefined;
+  const supabaseSet=['GX_RATE_LIMIT_SUPABASE_URL','GX_RATE_LIMIT_SUPABASE_SERVICE_KEY','GX_RATE_LIMIT_SUPABASE_PUBLISHABLE_KEY','GX_RATE_LIMIT_SUPABASE_ACCESS_TOKEN'].some(k=>env[k]!==undefined);
   if (backend==='supabase' && !redisSet) return supabaseConfig(env);
   if (backend==='redis' && !supabaseSet) return redisConfig(env);
   return null;
@@ -130,9 +140,7 @@ export async function authorizeRateLimit(ip, env=process.env, fetcher=globalThis
   const member = createHmac('sha256',c.key).update(ip).digest('hex');
   if (c.backend==='supabase') {
     try {
-      const headers={'Content-Type':'application/json', apikey:c.token};
-      // Legacy service_role JWT uses Bearer; sb_secret keys use apikey only.
-      if (!c.token.startsWith('sb_secret_')) headers.Authorization='Bearer '+c.token;
+      const headers={'Content-Type':'application/json',apikey:c.apiKey,Authorization:'Bearer '+c.token};
       const response = await fetcher(c.endpoint.toString(), {
         method:'POST',headers,
         body:JSON.stringify({p_namespace:c.namespace,p_member:member}),
