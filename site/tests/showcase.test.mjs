@@ -126,3 +126,25 @@ test('media pack covers the requested catalog and preserves image provenance', a
   assert.match(showcaseCard(PLATFORMS[2]), /Capa com captura real/);
   assert.match(showcaseCard(PLATFORMS[2]), /loading="lazy"/);
 });
+
+test('public revenue section distinguishes opportunities from reconciled receipts', async () => {
+  const source = await readFile(new URL('../src/ecosystem.js',import.meta.url),'utf8');
+  const section = source.split('REVENUE OPERATIONS</p>')[1].split('</section>')[0];
+  assert.doesNotMatch(section, /Receita verificada\./i);
+  assert.match(section, /Receita não verificada/i);
+  assert.match(section, /conciliação/i);
+});
+
+test('GX explains optional AI provider processing before a visitor submits', async () => {
+  const source = await readFile(new URL('../src/gx.js', import.meta.url), 'utf8');
+  const welcome = source.split("async function ask(message)")[0];
+  assert.match(welcome, /provedor de IA/);
+  assert.match(welcome, /Não envie credenciais/);
+});
+
+test('legacy trust view does not represent historical workflow names as current passing checks', async () => {
+  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /<small>passing<\/small>/);
+  assert.match(source, /Historical control list/);
+  assert.match(source, /xpex-systems-ai\/xpex-systems-ai\/actions/);
+});

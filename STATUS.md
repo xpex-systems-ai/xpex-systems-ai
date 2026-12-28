@@ -73,10 +73,17 @@ A passing badge means the corresponding workflow executed successfully. It is no
 - Team: `xpex-neural`
 - Project: `xpex-systems-ai`
 - Project ID: `prj_9TzNOpz6Uzz34uHfLrlYAXzXcfgw`
-- Production deployment: `dpl_mbgL6LUF2wSgcWRBxtDqxabvQoq3`
+
+**G026 observation (2026-12-28 UTC)** — Vercel deployment metadata only. This does not verify endpoint behavior or the current release.
+
+- Observed production deployment: `dpl_6yjzcExujzybWGdRayEqkL6amiSM`
 - State: `READY`
 - Canonical Vercel alias: `https://xpex-systems-ai.vercel.app`
-- Source commit: `1eca8a368830ae8a2d9a2ee0c8fad49b205abe54`
+- Source commit: `58bb12ff918bae01f56123370502648b664c4f64`
+
+**Historical configuration and checks from the earlier snapshot (not revalidated by G026)**
+
+- Previous source: `1eca8a368830ae8a2d9a2ee0c8fad49b205abe54`
 - Framework: Vite
 - Node build baseline: 22.x
 - Vercel SSO protection: disabled for the public corporate surface

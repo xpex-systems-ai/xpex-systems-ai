@@ -8,15 +8,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:ecosystem": "node --test tests/ecosystem.test.mjs tests/three-pillars.test.mjs tests/neuralbeatx.test.mjs tests/showcase.test.mjs tests/showcase-media-v2.test.mjs tests/company-discovery.test.mjs && node --check src/ecosystem.js",
-    "test:gx": "node tests/gx-evidence.test.mjs && node tests/system-intelligence.test.mjs && node --check api/gx.js && node --check src/system-page.js",
+    "test:gx": "node tests/gx-evidence.test.mjs && node tests/system-intelligence.test.mjs && node --test tests/g027.test.mjs tests/g028.test.mjs tests/g034.test.mjs && node --check api/gx.js && node --check src/system-page.js",
     "test:gx-mcp": "node tests/gx-mcp.test.mjs && node --check api/mcp/gx.js",
     "test:launch": "node tests/global-launch.test.mjs && node --check src/global-launch.js",
-    "test:enterprise-agent-api": "node tests/enterprise-agent-api.test.mjs && node --check api/agent-api.js && node --check api/mcp/enterprise.js && node --check src/enterprise-agent-api.js",
+    "test:enterprise-agent-api": "node tests/enterprise-agent-api.test.mjs && node --test tests/g029.test.mjs && node --check api/agent-api.js && node --check api/mcp/enterprise.js && node --check src/enterprise-agent-api.js",
     "test:showcase:browser": "node --test tests/showcase-browser.test.mjs",
     "test:showcase:media": "node --test tests/showcase-media-v2.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1",
-    "vite": "^7.1.12"
+    "vite": "7.3.8"
   }
 }

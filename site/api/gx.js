@@ -1,9 +1,13 @@
+import { clientAddress } from '../src/gx-identity.js';
+import { createHmac, randomBytes } from 'node:crypto';
 import { GX_EVIDENCE, GX_PUBLIC_RULES } from '../src/data/gx-evidence.js';
 import { SYSTEM_INTELLIGENCE, MATERIAL_LINEAGES } from '../src/data/system-intelligence.js';
 
 const buckets = globalThis.__gxRateBuckets || new Map();
 globalThis.__gxRateBuckets = buckets;
 
+const clientKey = randomBytes(32);
+const MAX_CLIENTS = 4096;
 const WINDOW_MS = 5 * 60 * 1000;
 const MAX_REQUESTS = 15;
 const MAX_MESSAGE_LENGTH = 900;
@@ -75,18 +79,27 @@ function retrieveEvidence(query) {
   return ALL_PUBLIC_EVIDENCE.filter(x => ['company','founder','portfolio','trust'].includes(x.id));
 }
 
-function rateLimit(req) {
-  const raw = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
-  const ip = String(raw).split(',')[0].trim();
+function rateLimit(ip) {
   const now = Date.now();
-  const bucket = buckets.get(ip) || {start:now,count:0};
-  if (now - bucket.start > WINDOW_MS) {
-    bucket.start = now;
-    bucket.count = 0;
+  const key = createHmac('sha256', clientKey).update(ip).digest('hex');
+  // Fixed windows are ordered by insertion. Catch up after suspended timers.
+  for (const [id, entry] of buckets) {
+    if (now - entry.start < WINDOW_MS) break;
+    buckets.delete(id);
   }
-  bucket.count += 1;
-  buckets.set(ip,bucket);
-  return bucket.count <= MAX_REQUESTS;
+  let bucket = buckets.get(key);
+  if (!bucket) {
+    if (buckets.size >= MAX_CLIENTS) return false;
+    bucket = {start:now, count:0};
+    buckets.set(key, bucket);
+    const timer = setTimeout(() => {
+      if (buckets.get(key) === bucket) buckets.delete(key);
+    }, WINDOW_MS);
+    timer.unref?.();
+  }
+  if (bucket.count >= MAX_REQUESTS) return false;
+  bucket.count++;
+  return true;
 }
 
 function extractText(payload) {
@@ -197,7 +210,9 @@ export default async function handler(req,res) {
     return res.status(405).json({error:'Method not allowed'});
   }
 
-  if (!rateLimit(req)) {
+  const ip = clientAddress(req);
+  if (!ip) return res.status(503).json({error:'Client identity unavailable.'});
+  if (!rateLimit(ip)) {
     return res.status(429).json({error:'Rate limit reached. Try again in a few minutes.'});
   }
 

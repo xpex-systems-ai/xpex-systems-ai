@@ -27,7 +27,7 @@ async function readJSON(url, fetcher) {
     method: 'GET', redirect: 'error', signal: AbortSignal.timeout(12000),
     headers: { Accept: 'application/json' }
   });
-  if (!response.ok || !/application\/json/i.test(response.headers.get('content-type') || '')) throw new Error('Unavailable');
+  if (!response.ok || response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') throw new Error('Unavailable');
   if (Number(response.headers.get('content-length')) > MAX_BYTES) throw new Error('Oversize');
   const reader = response.body.getReader();
   const chunks = []; let size = 0;
@@ -89,6 +89,7 @@ function revenue(payload, now) {
 }
 function services(payload, now) {
   if (!Array.isArray(payload?.services) || payload.services.length > 50) throw new Error('Invalid catalog');
+  if (payload.services.some(s => typeof s?.serviceId !== 'string')) throw new Error('Invalid service ID');
   const seen = new Set();
   const catalog = payload.services.filter(s => Object.hasOwn(SERVICE_NAMES, s?.serviceId)).map(s => {
     if (seen.has(s.serviceId) || s.status !== 'AVAILABLE' || count(s.unitPriceCredits) === null || !['payload','file','url','endpoint'].includes(s.unit)) throw new Error('Invalid service');

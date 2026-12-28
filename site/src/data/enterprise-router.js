@@ -30,7 +30,7 @@ export function matchEnterpriseNeed({need='', company_type='', goals='', constra
   }).sort((a,b)=>b.score-a.score);
 
   const selected=ranked.filter(x=>x.score>0).slice(0,4);
-  return selected.length ? selected : ranked.slice(0,3);
+  return selected;
 }
 
 export function matchBuyerProfile(input=''){

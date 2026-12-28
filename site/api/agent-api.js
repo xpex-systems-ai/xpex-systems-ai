@@ -27,6 +27,11 @@ export default async function handler(req,res){
   }
 
   const body=req.body || {};
+  const fields=['need','company_type','goals','constraints','action','offering_id'];
+  if(typeof body!=='object' || Array.isArray(body) ||
+      fields.some(key=>Object.hasOwn(body,key) && typeof body[key]!=='string')) {
+    return res.status(400).json({error:'Expected text fields.'});
+  }
   const need=sanitize(body.need);
   const company_type=sanitize(body.company_type);
   const goals=sanitize(body.goals);

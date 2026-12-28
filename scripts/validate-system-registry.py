@@ -45,6 +45,8 @@ for item in index.get("systems", []):
     seen_slugs.add(slug)
 
     pack = item.get("system_pack")
+    if not pack and item.get("runtime_status") in {"VERIFIED_LIVE", "VERIFIED_STAGING"}:
+        errors.append(f"{sid}: verified status requires a system pack")
     if pack:
         pack_dir = ROOT / pack
         card_path = pack_dir / "system-card.json"
@@ -62,26 +64,34 @@ for item in index.get("systems", []):
             errors.append(f"{sid}: index slug/card product_id mismatch")
 
         runtime_status = card.get("runtime_status")
+        if runtime_status != item.get("runtime_status"):
+            errors.append(f"{sid}: index/card runtime_status mismatch")
         if runtime_status in {"VERIFIED_LIVE", "VERIFIED_STAGING"}:
-            trust_ref = card.get("trust_passport")
-            aibom_ref = card.get("ai_bom")
-            if not trust_ref or not (ROOT / trust_ref).exists():
-                errors.append(f"{sid}: verified runtime missing Trust Passport")
-            if not aibom_ref or not (ROOT / aibom_ref).exists():
-                errors.append(f"{sid}: verified runtime missing AI-BOM")
-
-        if runtime_status == "VERIFIED_LIVE":
-            source = card.get("source") or {}
             runtime = card.get("runtime") or {}
-            evidence = card.get("evidence") or []
-            if source.get("verification_status") not in {"VERIFIED","VERIFIED_REPOSITORY"}:
-                errors.append(f"{sid}: VERIFIED_LIVE without verified source")
-            if runtime.get("state_at_verification") not in {"READY","SUCCESS"}:
-                errors.append(f"{sid}: VERIFIED_LIVE without ready/success runtime state")
-            if not runtime.get("deployment_id"):
-                errors.append(f"{sid}: VERIFIED_LIVE missing deployment_id")
-            if not evidence:
-                errors.append(f"{sid}: VERIFIED_LIVE missing evidence list")
+            expected = "production" if runtime_status == "VERIFIED_LIVE" else "staging"
+            if runtime.get("environment") != expected:
+                errors.append(f"{sid}: runtime environment mismatch")
+            if (card.get("source") or {}).get("verification_status") not in {"VERIFIED","VERIFIED_REPOSITORY"}:
+                errors.append(f"{sid}: verified runtime without verified source")
+            if runtime.get("state_at_verification") not in {"READY","SUCCESS"} or not runtime.get("deployment_id"):
+                errors.append(f"{sid}: verified runtime missing successful deployment")
+            if not card.get("evidence"):
+                errors.append(f"{sid}: verified runtime missing evidence list")
+
+            passport_path = ROOT / "data/trust/system-passports" / f"{slug}.json"
+            if card.get("trust_passport") != str(passport_path.relative_to(ROOT)):
+                errors.append(f"{sid}: unexpected passport reference")
+            else:
+                passport = load_json(passport_path)
+                if passport.get("system_id") != sid or passport.get("subject_type") != "SYSTEM":
+                    errors.append(f"{sid}: passport mismatch")
+            bom_path = pack_dir / "ai-bom.json"
+            if card.get("ai_bom") != str(bom_path.relative_to(ROOT)):
+                errors.append(f"{sid}: unexpected AI-BOM reference")
+            else:
+                bom = load_json(bom_path)
+                if bom.get("system_id") != sid or bom.get("deployment_id") != runtime.get("deployment_id"):
+                    errors.append(f"{sid}: AI-BOM mismatch")
 
         for rel in card.get("evidence", []):
             ep = pack_dir / rel

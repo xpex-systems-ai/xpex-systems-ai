@@ -8,17 +8,21 @@ on:
 
 permissions:
   contents: read
-  id-token: write
-  attestations: write
 
 jobs:
   attest:
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     name: Attest public assurance bundle
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build public assurance bundle
         shell: bash
