@@ -112,8 +112,11 @@ function supabaseConfig(env) {
     const parts=token.split('.');
     if (parts.length!==3 || parts.some(p=>! /^[A-Za-z0-9_-]+$/.test(p))) return null;
     const claims=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'));
-    if (claims.role!=='gx_quota_'+environment || !Number.isSafeInteger(claims.exp) ||
-        claims.exp<=Math.floor(Date.now()/1000)) return null;
+    const now=Math.floor(Date.now()/1000);
+    if (claims.role!=='gx_quota_'+environment || claims.iss!==origin.origin+'/auth/v1' ||
+        claims.aud!=='authenticated' || !Number.isSafeInteger(claims.iat) ||
+        !Number.isSafeInteger(claims.exp) || claims.iat>now+30 ||
+        claims.exp<=now || claims.exp<=claims.iat || claims.exp-claims.iat>3600) return null;
     return {backend:'supabase', endpoint:new URL('/rest/v1/rpc/gx_quota_admit_v1',origin),
       token,apiKey,key:Buffer.from(secret,'hex'),namespace:environment+'-'+namespace};
   } catch { return null; }
