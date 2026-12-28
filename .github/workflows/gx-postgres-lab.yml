@@ -1,0 +1,46 @@
+name: GX PostgreSQL Native Lab
+on:
+  push:
+    branches: ['gx/genesis-042-postgres-lab']
+permissions:
+  contents: read
+jobs:
+  postgres:
+    name: PostgreSQL 17 / independent processes / fail closed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      G042_CONTAINER: gx-g042-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Checkout exact branch head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Use Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v7.0.0
+        with:
+          node-version: '22'
+      - name: Start pinned disposable PostgreSQL image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name "$G042_CONTAINER" --network none \
+            -e POSTGRES_HOST_AUTH_METHOD=trust \
+            postgres@sha256:6114b760ee2297b648beb51c25a7beb32c5096e4a7c20d9f74191a58f6206934
+          for i in $(seq 1 60); do
+            if docker exec "$G042_CONTAINER" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+              # Initialization also uses a temporary server; require final server process.
+              if docker exec "$G042_CONTAINER" sh -c 'test "$(cat /proc/1/comm)" = postgres'; then exit 0; fi
+            fi
+            sleep 1
+          done
+          exit 1
+      - name: Adapter and genuine database test
+        run: |
+          set -euo pipefail
+          node --test site/tests/g041-supabase.test.mjs site/tests/g037.test.mjs
+          node site/tests/g042-native-postgres.mjs
+      - name: Remove disposable container and its volume
+        if: always()
+        run: docker rm -f -v "$G042_CONTAINER" || true
