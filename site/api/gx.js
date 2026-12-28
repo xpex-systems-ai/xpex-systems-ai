@@ -1,15 +1,8 @@
 import { clientAddress } from '../src/gx-identity.js';
-import { createHmac, randomBytes } from 'node:crypto';
+import { authorizeRateLimit, rateLimitConfigured } from '../src/gx-rate-limit.js';
 import { GX_EVIDENCE, GX_PUBLIC_RULES } from '../src/data/gx-evidence.js';
 import { SYSTEM_INTELLIGENCE, MATERIAL_LINEAGES } from '../src/data/system-intelligence.js';
 
-const buckets = globalThis.__gxRateBuckets || new Map();
-globalThis.__gxRateBuckets = buckets;
-
-const clientKey = randomBytes(32);
-const MAX_CLIENTS = 4096;
-const WINDOW_MS = 5 * 60 * 1000;
-const MAX_REQUESTS = 15;
 const MAX_MESSAGE_LENGTH = 900;
 const MODEL = 'openai/gpt-5.6-sol';
 
@@ -77,29 +70,6 @@ function retrieveEvidence(query) {
   const selected = ranked.filter(x => x.score > 0).slice(0,5);
   if (selected.length) return selected;
   return ALL_PUBLIC_EVIDENCE.filter(x => ['company','founder','portfolio','trust'].includes(x.id));
-}
-
-function rateLimit(ip) {
-  const now = Date.now();
-  const key = createHmac('sha256', clientKey).update(ip).digest('hex');
-  // Fixed windows are ordered by insertion. Catch up after suspended timers.
-  for (const [id, entry] of buckets) {
-    if (now - entry.start < WINDOW_MS) break;
-    buckets.delete(id);
-  }
-  let bucket = buckets.get(key);
-  if (!bucket) {
-    if (buckets.size >= MAX_CLIENTS) return false;
-    bucket = {start:now, count:0};
-    buckets.set(key, bucket);
-    const timer = setTimeout(() => {
-      if (buckets.get(key) === bucket) buckets.delete(key);
-    }, WINDOW_MS);
-    timer.unref?.();
-  }
-  if (bucket.count >= MAX_REQUESTS) return false;
-  bucket.count++;
-  return true;
 }
 
 function extractText(payload) {
@@ -188,17 +158,19 @@ Source links are rendered separately by the website.`;
   return extractText(await response.json()) || null;
 }
 
-export default async function handler(req,res) {
+export function createGxHandler({ rateLimiter = authorizeRateLimit } = {}) {
+return async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Type','application/json; charset=utf-8');
 
   if (req.method === 'GET') {
     return res.status(200).json({
       name:'GX Evidence Concierge',
-      status:'ready',
+      status:rateLimitConfigured() ? 'ready' : 'rate-limit-unconfigured',
+      rateLimitConfigured:rateLimitConfigured(),
       scope:'public-evidence-only',
-      aiEnabled:process.env.GX_AI_ENABLED === 'true' && Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN),
-      model:(process.env.GX_AI_ENABLED === 'true' && (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN)) ? MODEL : null,
+      aiEnabled:rateLimitConfigured() && process.env.GX_AI_ENABLED === 'true' && Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN),
+      model:(rateLimitConfigured() && process.env.GX_AI_ENABLED === 'true' && (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN)) ? MODEL : null,
       evidenceItems:ALL_PUBLIC_EVIDENCE.length,
       knowledgeSystems:SYSTEM_INTELLIGENCE.length,
       materialLineages:MATERIAL_LINEAGES.length
@@ -212,7 +184,11 @@ export default async function handler(req,res) {
 
   const ip = clientAddress(req);
   if (!ip) return res.status(503).json({error:'Client identity unavailable.'});
-  if (!rateLimit(ip)) {
+  const quota = await rateLimiter(ip);
+  if (quota !== 'allowed' && quota !== 'denied') {
+    return res.status(503).json({error:'Rate limit service unavailable.'});
+  }
+  if (quota === 'denied') {
     return res.status(429).json({error:'Rate limit reached. Try again in a few minutes.'});
   }
 
@@ -240,4 +216,7 @@ export default async function handler(req,res) {
     scope:'public-evidence-only',
     sources:sourceView(evidence)
   });
+};
 }
+
+export default createGxHandler();

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import gx from '../api/gx.js';
+import { createGxHandler } from '../api/gx.js';
+import { localRateLimit } from '../src/gx-rate-limit.js';
+// Test identity and canonicalization in isolation; G037 tests the production shared gate.
+const gx = createGxHandler({rateLimiter:localRateLimit});
 
 const buckets = globalThis.__gxRateBuckets;
 const field = 'x-vercel-forwarded-for';
