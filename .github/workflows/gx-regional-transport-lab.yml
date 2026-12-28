@@ -1,0 +1,32 @@
+name: GX Regional Transport Lab
+on:
+  push:
+    branches: ['gx/genesis-042-postgres-lab']
+    paths:
+      - '.github/workflows/gx-regional-transport-lab.yml'
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Measure anonymous HTTPS transport (no auth, no writes)
+        shell: bash
+        run: |
+          set -eu
+          host='https://xwbsvxxyzlhhrlgppkak.supabase.co'
+          printf 'G052 curl=%s\n' "$(curl --version | head -n1)"
+          printf 'endpoint,sample,http,dns_s,connect_s,tls_s,ttfb_s,total_s\n'
+          for endpoint in auth/v1/health rest/v1/; do
+            for i in $(seq 1 8); do
+              set +e
+              metrics=$(curl --silent --show-error --max-time 5 --connect-timeout 3 --output /dev/null --write-out '%{http_code},%{time_namelookup},%{time_connect},%{time_appconnect},%{time_starttransfer},%{time_total}' "$host/$endpoint")
+              rc=$?
+              set -e
+              printf 'G052 %s,%s,%s\n' "$endpoint" "$i" "$metrics"
+              if [ "$rc" -ne 0 ]; then printf 'G052 transport_error=%s\n' "$rc"; fi
+              case "$metrics" in 403,*|429,*) printf 'G052 stop=access_or_rate_limit\n'; break;; esac
+              sleep 0.3
+            done
+          done
