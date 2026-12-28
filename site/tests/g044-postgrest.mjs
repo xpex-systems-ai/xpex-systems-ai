@@ -10,11 +10,12 @@ const exec=promisify(execFile);
 const secret=process.env.G044_SECRET;
 assert.match(secret||'',/^[a-f0-9]{64}$/);
 const issuer='https://fixture.supabase.co/auth/v1';
+const subject='11111111-1111-4111-8111-111111111111';
 const now=Number(process.env.G044_IAT);
 assert.ok(Number.isSafeInteger(now));
 const encode=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const sign=(claims={},key=secret)=>{
- const jwt=encode({alg:'HS256',typ:'JWT'})+'.'+encode({role:'gx_quota_preview',iss:issuer,aud:'authenticated',iat:now,exp:now+600,...claims});
+ const jwt=encode({alg:'HS256',typ:'JWT'})+'.'+encode({role:'gx_quota_preview',iss:issuer,aud:'authenticated',iat:now,exp:now+600,sub:subject,is_anonymous:false,...claims});
  return jwt+'.'+createHmac('sha256',key).update(jwt).digest('base64url');
 };
 const valid=sign();
@@ -56,6 +57,27 @@ if(phase==='worker'){
  const statuses=[];
  for(let i=0;i<10;i++)statuses.push(await send());
  console.log(JSON.stringify({pid:process.pid,statuses}));
+}else if(phase==='dynamic'){
+ await ready();
+ const env={...fixture,GX_RATE_LIMIT_NAMESPACE:'dynamic-rest',GX_RATE_LIMIT_SUPABASE_AUTH_EMAIL:'lab@example.invalid',
+  GX_RATE_LIMIT_SUPABASE_AUTH_PASSWORD:'synthetic-fixture-not-a-real-password',GX_RATE_LIMIT_SUPABASE_AUTH_SUB:subject};
+ delete env.GX_RATE_LIMIT_SUPABASE_ACCESS_TOKEN;
+ let auth=0;
+ const results=await Promise.all(Array.from({length:16},()=>authorizeRateLimit('192.0.2.12',env,async(url,req)=>{
+  if(url.includes('/auth/v1/token')){
+   auth++;assert.equal(new URL(url).searchParams.get('grant_type'),'password');
+   return {ok:true,status:200,json:async()=>({access_token:sign(),refresh_token:'synthetic-refresh'})};
+  }
+  return routeFetch(url,req);
+ })));
+ assert.equal(auth,1);assert.equal(results.filter(x=>x==='allowed').length,15);
+ assert.equal(results.filter(x=>x==='denied').length,1);
+ console.log('PASS dynamic GX session via synthetic token issuer and real G049 PostgREST policy: one login, 15 admitted, 1 blocked');
+}else if(phase==='disabled'){
+ await ready();
+ const r=await direct(valid,{...input,p_namespace:'preview-disabled'});
+ assert.ok(!r.ok);assert.equal(await send(valid,'disabled'),503);
+ console.log('PASS G049 allowlist deactivation immediately rejects the still-signed token on real PostgREST');
 }else if(phase==='revoked'){
  await ready();
  const r=await direct(valid,{...input,p_namespace:'preview-revoked'});

@@ -42,3 +42,32 @@ activation and identity provisioning are not authorized here.
 managed mode fallback. 1500ms HTTP timeout unchanged. Remaining: real
 Supabase PostgREST signature/roles/latency and token renewal, eligible dedicated
 preview, independent reviewer, operational hosting/Enterprise continuity.
+
+## G049/G050 — signed subject and operational renewal
+G049 migration adds the single-subject, administrator-controlled preview allowlist
+and restricted invoker Auth hook; it has been verified in the dedicated hosted
+preview. The migration does NOT create a user or grant a login role. Hosted
+Auth hook configuration and role membership are separate procedures. At the
+end of G049 the hook remained enabled, the disposable user and allowlist row
+were removed, and the authenticator preview grant was revoked.
+
+For an authorized **server-side** runtime, choose either the prior static
+access token (laboratory/manual use) OR the new session configuration:
+- GX_RATE_LIMIT_SUPABASE_AUTH_EMAIL, GX_RATE_LIMIT_SUPABASE_AUTH_PASSWORD:
+  dedicated technical account credentials in a scoped server secret store.
+- GX_RATE_LIMIT_SUPABASE_AUTH_SUB: exact administrator-allowlisted UUID.
+- The existing project HTTPS origin, publishable key, namespace and HMAC key.
+Do not set GX_RATE_LIMIT_SUPABASE_ACCESS_TOKEN together with credentials.
+Never set GX_RATE_LIMIT_SUPABASE_SERVICE_KEY.
+The server checks expected role, subject, issuer, audience, anonymous flag,
+and maximum 600-second scoped lifetime. This is only a fail-closed shape
+check, not signature verification: Supabase/PostgREST verifies each token.
+Tokens live only in process memory; renew 60 seconds early, one auth exchange
+per process/config, use the newest rotated refresh token. Rejected or uncertain
+rotation clears session and backs off 5 seconds; no transparent retry within
+the same request. Each independent process must authenticate separately.
+Cold login + refresh + RPC + reading the response share one 1500ms deadline.
+If the store or the issuer is unavailable, GX returns 503. An uncertain
+admission may have consumed a request, never auto-retry. No persistent
+credential, actual hosted runtime latency, or cross-instance Auth capacity
+is claimed by this implementation; those require a controlled deployment gate.
