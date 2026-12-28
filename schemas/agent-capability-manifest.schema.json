@@ -11,20 +11,25 @@
     "denied_capabilities",
     "human_approval",
     "limits",
-    "kill_switch"
+    "kill_switch",
+    "purpose"
   ],
   "properties": {
     "agent_id": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "name": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "owner": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "purpose": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "risk_tier": {
       "enum": [
@@ -39,13 +44,15 @@
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "uniqueItems": true
     },
     "denied_capabilities": {
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "uniqueItems": true
     },
     "data_classes": {
       "type": "array",
@@ -86,7 +93,10 @@
             "type": "string"
           }
         }
-      }
+      },
+      "required": [
+        "required_for"
+      ]
     },
     "limits": {
       "type": "object",
@@ -107,16 +117,24 @@
           "type": "number",
           "minimum": 0
         }
-      }
+      },
+      "required": [
+        "max_steps",
+        "max_runtime_seconds",
+        "max_retries",
+        "daily_budget_usd"
+      ]
     },
     "kill_switch": {
       "type": "object",
       "properties": {
         "mechanism": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "owner": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "tested_at": {
           "type": [
@@ -124,7 +142,11 @@
             "null"
           ]
         }
-      }
+      },
+      "required": [
+        "mechanism",
+        "owner"
+      ]
     },
     "evidence_policy": {
       "type": "string"

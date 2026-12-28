@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "gx/genesis-036-security": false
+    }
+  }
+}

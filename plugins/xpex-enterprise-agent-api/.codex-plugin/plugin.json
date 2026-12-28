@@ -36,8 +36,8 @@
         ],
         "websiteURL": "https://xpex-systems-ai.vercel.app/#agent-api",
         "supportURL": "https://github.com/xpex-systems-ai/xpex-systems-ai/issues",
-        "privacyPolicyURL": "https://xpex-systems-ai.vercel.app/#trust",
-        "termsOfServiceURL": "https://xpex-systems-ai.vercel.app/#trust",
+        "privacyPolicyURL": "https://xpex-systems-ai.vercel.app/?view=privacy",
+        "termsOfServiceURL": "https://xpex-systems-ai.vercel.app/?view=terms",
         "defaultPrompt": [
           "We need AI agents integrated with our existing software and human approvals. Which XPeX capabilities fit us?",
           "Show me the strongest XPeX agent and MCP assets for an enterprise AI team.",

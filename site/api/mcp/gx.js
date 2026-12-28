@@ -1,3 +1,4 @@
+import { validParams } from '../../src/mcp-input.js';
 import { GX_EVIDENCE } from '../../src/data/gx-evidence.js';
 import { SYSTEM_INTELLIGENCE, MATERIAL_LINEAGES, getSystem } from '../../src/data/system-intelligence.js';
 
@@ -318,7 +319,7 @@ async function callTool(name,args={}) {
     try {
       return ok({repository:GITHUB_REPO,branch:'main',commits:await recentCommits(args.limit)});
     } catch (error) {
-      return fail('Recent public GitHub changes are temporarily unavailable.',{reason:error?.message || 'fetch failed'});
+      return fail('Recent public GitHub changes are temporarily unavailable.');
     }
   }
 
@@ -395,6 +396,7 @@ export default async function handler(req,res) {
   const message=req.body || {};
   const {jsonrpc,id,method,params={}}=message;
   if (jsonrpc !== '2.0' || !method) return res.status(400).json(rpcError(id,-32600,'Invalid Request'));
+  if (!validParams(method,params,tools)) return res.status(400).json(rpcError(id,-32602,'Invalid params'));
 
   if (method === 'initialize') {
     return res.status(200).json({
@@ -423,7 +425,7 @@ export default async function handler(req,res) {
       const result=await callTool(toolName,params?.arguments || {});
       return res.status(200).json({jsonrpc:'2.0',id,result});
     } catch (error) {
-      return res.status(200).json({jsonrpc:'2.0',id,result:fail('Tool execution failed safely.',{reason:error?.message || 'unknown error'})});
+      return res.status(200).json({jsonrpc:'2.0',id,result:fail('Tool execution failed safely.')});
     }
   }
 

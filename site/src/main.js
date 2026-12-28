@@ -158,7 +158,8 @@ function renderLegacyPage() {
 
       <div class="trust-layout">
         <div class="checks">
-          ${checks.map(c => `<div class="check"><span>✓</span><b>${c}</b><small>passing</small></div>`).join('')}
+          <p>Historical control list. <a href="https://github.com/xpex-systems-ai/xpex-systems-ai/actions" target="_blank" rel="noreferrer">Check current GitHub Actions results ↗</a>.</p>
+          ${checks.map(c => `<div class="check"><span aria-hidden="true">·</span><b>${c}</b><small>configured</small></div>`).join('')}
         </div>
         <aside class="trust-panel">
           <p class="kicker">CURRENT BASELINE</p>

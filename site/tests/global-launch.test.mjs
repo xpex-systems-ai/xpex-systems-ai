@@ -31,3 +31,9 @@ for(const forbidden of ['accepted by','partnered with','funded by y combinator',
 }
 
 console.log(`Global Launch Radar Validation OK — ${radar.priority_targets.length} tracked programs / ${radar.investor_watch.length} investor targets`);
+
+const launchModule = await import('../src/global-launch.js');
+assert.equal(typeof launchModule.snapshotStatus, 'function');
+assert.equal(launchModule.snapshotStatus(yc, Date.parse('2026-12-28T00:00:00Z')), 'RECORDED DEADLINE PASSED');
+assert.equal(launchModule.snapshotStatus(alchemist, Date.parse('2026-12-28T00:00:00Z')), 'ROLLING (SNAPSHOT — RECHECK)');
+assert.equal(launchModule.snapshotStatus(yc, Date.parse('2026-10-08T00:00:00Z')), 'OPEN (SNAPSHOT — RECHECK)');

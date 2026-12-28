@@ -35,6 +35,27 @@ test('public journeys, carousel accessibility and failures', { timeout: 120000 }
   const browser = await chromium.launch({ channel: process.env.SHOWCASE_CHROME_CHANNEL || undefined });
   t.after(() => browser.close());
 
+  await t.test('GX URL drafts require an explicit submit', async () => {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    try {
+      let posts = 0;
+      await page.route('**/api/gx', route => {
+        posts++;
+        return route.fulfill({json:{answer:'Fixture reply',sources:[]}});
+      });
+      await page.goto(root + '/?ask=fixture#gx');
+      const input = page.locator('[data-gx-input]');
+      await input.waitFor();
+      await page.waitForTimeout(400);
+      assert.equal(posts, 0);
+      assert.equal(await input.inputValue(), 'fixture');
+      await page.locator('[data-gx-send]').click();
+      await page.getByText('Fixture reply',{exact:true}).waitFor({timeout:4000});
+      assert.equal(posts, 1);
+    } finally {
+      await page.close();
+    }
+  });
   await t.test('renders six shelves and preserves section and detail entry points', async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 850 }, reducedMotion: 'reduce' });
     const errors = [];

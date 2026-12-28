@@ -20,11 +20,21 @@ def check_passport(p, subject):
     if missing: errors.append(f"{p.name}: missing dimensions {sorted(missing)}")
     for k,v in dims.items():
         if v.get("status") not in valid_status: errors.append(f"{p.name}: invalid {k} status")
-        for ref in v.get("evidence_refs",[]):
-            if not (ROOT/ref).exists(): errors.append(f"{p.name}: missing evidence ref {ref}")
+        refs = v.get("evidence_refs", [])
+        if not isinstance(refs, list):
+            errors.append(f"{p.name}: {k} evidence_refs must be a list")
+            continue
+        if v.get("status") == "VERIFIED" and not refs:
+            errors.append(f"{p.name}: {k} VERIFIED requires evidence")
+        for ref in refs:
+            if not isinstance(ref, str) or not (ROOT/ref).resolve().is_relative_to(ROOT) or not (ROOT/ref).is_file():
+                errors.append(f"{p.name}: invalid evidence reference for {k}")
     state=d.get("overall_trust_state")
+    if state not in {"TP0_UNASSESSED","TP1_DOCUMENTED","TP2_CONTROLLED","TP3_VERIFIED","TP4_CONTINUOUSLY_ASSURED"}:
+        errors.append(f"{p.name}: invalid overall trust state")
     if state=="TP3_VERIFIED":
         material=[x for x in dims.values() if x.get("status")!="NOT_APPLICABLE"]
+        if not material: errors.append(f"{p.name}: material dimension required for TP3")
         if any(x.get("status") not in {"VERIFIED"} for x in material):
             errors.append(f"{p.name}: TP3_VERIFIED requires all material dimensions VERIFIED")
     if state=="TP4_CONTINUOUSLY_ASSURED":

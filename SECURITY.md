@@ -69,13 +69,13 @@ Do **not** open a public issue containing:
 - customer/private data;
 - private keys or credentials.
 
-Use a private security reporting mechanism or GitHub private vulnerability reporting / security advisory workflow when enabled.
+Do not submit sensitive details to public issues. Check whether GitHub private vulnerability reporting is enabled on the [repository Security page](https://github.com/xpex-systems-ai/xpex-systems-ai/security). If it is unavailable, ask an authorized maintainer for a private channel without sending sensitive details first. Maintainers should follow the [GitHub private vulnerability reporting guidance](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/about-privately-reporting-a-security-vulnerability). No response-time guarantee is implied.
 
 ## Framework
 
 See:
-- `AI_GOVERNANCE_CHARTER.md`
-- `docs/governance/`
-- `data/governance/xagf-controls-v1.json`
+- [AI governance charter](AI_GOVERNANCE_CHARTER.md)
+- [Governance documentation](docs/governance/)
+- [Control register](data/governance/xagf-controls-v1.json)
 
 Adopting XAGF does not itself constitute external certification or guarantee absolute security.

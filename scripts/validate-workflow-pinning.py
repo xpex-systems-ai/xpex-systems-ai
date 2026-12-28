@@ -44,6 +44,15 @@ for path in sorted(WF.glob("*.y*ml")):
         errors.append(f"{rel}: workflow root must be a mapping")
         continue
 
+    # Fail closed: workflow-level permissions must be explicitly read-only.
+    # Elevated rights belong only in the narrowly scoped job that needs them.
+    permissions = document.get("permissions")
+    if permissions not in ("read-all", {}) and not (
+        isinstance(permissions, dict) and
+        all(value in ("read", "none") for value in permissions.values())
+    ):
+        errors.append(f"{rel}: workflow-level permissions must be read-only")
+
     jobs = document.get("jobs")
     if not isinstance(jobs, dict) or not jobs:
         errors.append(f"{rel}: workflow must define jobs")

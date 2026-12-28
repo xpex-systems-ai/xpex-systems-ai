@@ -63,6 +63,6 @@ Current limitations include:
 - governed GXEON roles are not all persistent autonomous production services;
 - NEXARA is an architecture target;
 - some audited legacy systems require secret/configuration hardening;
-- the public web platform and Trust Center are not yet deployed.
+- the institutional web platform has G026 observed production deployment metadata (READY) from 2026-12-28 UTC; this does not establish current HTTP health. The full operational Trust Center remains pending implementation and verification.
 
 These limitations are explicit because due diligence is strongest when current maturity is clear.

@@ -1,3 +1,4 @@
+import { validParams } from '../../src/mcp-input.js';
 import { ENTERPRISE_OFFERINGS, ENTERPRISE_CONTACT } from '../../src/data/enterprise-offerings.js';
 import { matchEnterpriseNeed, solutionPack, preparePilot, discoveryManifest, systemProof, getOffering } from '../../src/data/enterprise-router.js';
 
@@ -213,6 +214,7 @@ export default async function handler(req,res){
 
   const {jsonrpc,id,method,params={}}=req.body||{};
   if(jsonrpc!=='2.0'||!method) return res.status(400).json(rpcError(id,-32600,'Invalid Request'));
+  if (!validParams(method,params,tools)) return res.status(400).json(rpcError(id,-32602,'Invalid params'));
 
   if(method==='initialize'){
     return res.status(200).json({
@@ -234,7 +236,7 @@ export default async function handler(req,res){
       const result=await callTool(params?.name,params?.arguments||{});
       return res.status(200).json({jsonrpc:'2.0',id,result});
     }catch(error){
-      return res.status(200).json({jsonrpc:'2.0',id,result:fail('Tool execution failed safely.',{reason:error?.message||'unknown'})});
+      return res.status(200).json({jsonrpc:'2.0',id,result:fail('Tool execution failed safely.')});
     }
   }
 

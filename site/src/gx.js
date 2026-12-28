@@ -53,7 +53,7 @@ export function initGX() {
   addMessage(
     log,
     'gx',
-    'Eu sou o GX Evidence Concierge da XPeX Systems AI. Posso explicar a empresa, os sistemas, a arquitetura, segurança e o que a evidência pública realmente comprova. Quando algo não estiver provado, eu vou dizer isso.'
+    'Eu sou o GX Evidence Concierge da XPeX Systems AI. Posso explicar a empresa, os sistemas, a arquitetura, segurança e o que a evidência pública realmente comprova. Quando algo não estiver provado, eu vou dizer isso. Ao enviar uma pergunta, o texto pode ser processado por um provedor de IA quando habilitado. Não envie credenciais, informações financeiras, dados pessoais de terceiros ou informações confidenciais.'
   );
 
   async function ask(message) {
@@ -106,6 +106,6 @@ export function initGX() {
   const initialAsk=new URLSearchParams(location.search).get('ask');
   if (initialAsk) {
     input.value=initialAsk;
-    setTimeout(()=>ask(initialAsk),120);
+    input.focus();
   }
 }

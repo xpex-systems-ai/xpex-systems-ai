@@ -9,11 +9,17 @@ function deadlineLabel(target) {
   return new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(d);
 }
 
+export function snapshotStatus(target, now=Date.now()) {
+  const deadline=target.deadline && Date.parse(target.deadline);
+  if (target.deadline && Number.isFinite(deadline) && deadline < now) return 'RECORDED DEADLINE PASSED';
+  return String(target.status || 'UNKNOWN').replaceAll('_',' ') + ' (SNAPSHOT — RECHECK)';
+}
+
 function targetCard(target) {
   return `<article class="launch-card">
     <div class="launch-card-top">
       <span class="launch-priority">${esc(target.priority)}</span>
-      <span class="launch-status ${target.status==='OPEN'?'open':''}">${esc(target.status.replaceAll('_',' '))}</span>
+      <span class="launch-status">${esc(snapshotStatus(target))}</span>
     </div>
     <p class="launch-type">${esc(target.type)} · ${esc(target.location)}</p>
     <h3>${esc(target.name)}</h3>
@@ -37,7 +43,7 @@ export async function initGlobalLaunchRadar() {
     const selected=radar.priority_targets.filter(t=>['P0','P1'].includes(t.priority)).slice(0,8);
     root.innerHTML=selected.map(targetCard).join('');
     const stamp=document.querySelector('[data-launch-snapshot]');
-    if(stamp) stamp.textContent=`Opportunity snapshot · ${radar.snapshot_date}`;
+    if(stamp) stamp.textContent=`Historical opportunity snapshot · ${radar.snapshot_date} · verify current eligibility`;
     const count=document.querySelector('[data-launch-count]');
     if(count) count.textContent=String(radar.priority_targets.length);
   } catch (error) {

@@ -9,11 +9,13 @@ on:
 
 permissions:
   contents: read
-  security-events: write
-  id-token: write
 
 jobs:
   analysis:
+    permissions:
+      contents: read
+      security-events: write
+      id-token: write
     name: OpenSSF Supply-chain Scorecard
     runs-on: ubuntu-latest
     timeout-minutes: 15

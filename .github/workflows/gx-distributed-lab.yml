@@ -1,0 +1,44 @@
+name: GX Distributed Rate Limit Lab
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'site/api/gx.js'
+      - 'site/src/gx-rate-limit.js'
+      - 'site/tests/g037*.mjs'
+      - 'site/package.json'
+      - '.github/workflows/gx-distributed-lab.yml'
+permissions:
+  contents: read
+jobs:
+  distributed:
+    name: Valkey / concurrent GX instances / fail closed
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Use Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v7.0.0
+        with:
+          node-version: '22'
+      - name: Build pinned Valkey source for disposable lab
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/gx-valkey"
+          git -C "$RUNNER_TEMP/gx-valkey" fetch --depth=1 https://github.com/valkey-io/valkey.git 24276984103ce0a72b004a71d921a53553adbc9d
+          git -C "$RUNNER_TEMP/gx-valkey" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/gx-valkey" rev-parse HEAD)" = 24276984103ce0a72b004a71d921a53553adbc9d
+          make -C "$RUNNER_TEMP/gx-valkey" -j2 BUILD_TLS=no MALLOC=libc OPT=-O2 valkey-server valkey-cli
+          "$RUNNER_TEMP/gx-valkey/src/valkey-server" --version
+      - name: Real isolated concurrent quota test
+        working-directory: site
+        shell: bash
+        run: |
+          G037_VALKEY_SERVER="$RUNNER_TEMP/gx-valkey/src/valkey-server" \
+          G037_VALKEY_CLI="$RUNNER_TEMP/gx-valkey/src/valkey-cli" \
+          npm run test:gx-distributed

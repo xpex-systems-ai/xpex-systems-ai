@@ -3,6 +3,8 @@
   "name": "Example AI System",
   "owner": "XPeX Systems AI",
   "purpose": "Demonstrate an XAGF system card.",
+  "intended_use": "Illustrate a classified synthetic system card; not a production approval.",
+  "evidence": [],
   "risk_tier": "R1",
   "status": "CLASSIFIED",
   "data_classes": [
