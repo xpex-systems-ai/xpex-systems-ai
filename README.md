@@ -32,7 +32,82 @@ An AI-native systems company building an evidence-driven control plane for intel
 
 ---
 
+
+## Start here — the XPeX ecosystem
+
+**XPeX Systems AI builds AI systems that can execute, connect and produce verifiable evidence.** We are consolidating a company-wide operating model for specialized agents, APIs, software delivery and enterprise automation.
+
+[Official website](https://xpex-systems-ai.vercel.app/) · [Official links and communities](https://xpex-smartbio.onrender.com/) · [GitHub engineering organization](https://github.com/XPEX-SYSTEMS-ENGINEERING) · [Founder profile](https://www.linkedin.com/in/ceojuniorsena/) · [Business contact](mailto:xpex.contato@proton.me)
+
+> **Evidence First.** A product may be in development, a validated pilot, or verified live. These states are distinct; neither tests nor deployment alone prove commercial adoption.
+
+### Ecosystem map — seven pillars
+
+This is a public, simplified representation of the master ecosystem map (29 Dec 2026). The connections represent the operating model and target dependencies, not a claim that every integration is already deployed.
+
+```mermaid
+flowchart TB
+  SC["01 · Systems Command<br/>Governance · engineering · evidence"]
+  GX["02 · GXEON / LibreChat<br/>Specialized agents · MCP · orchestration"]
+  AT["03 · Agent Atlas<br/>Discovery · qualified opportunities"]
+  ED["04 · Polo AI / XPeX Academy<br/>Education · professional pilots"]
+  CA["05 · Wallet / Cash Engine<br/>Products · payment reconciliation"]
+  NB["06 · NeuralBeatX / Studio<br/>Creative production · marketing"]
+  SO["07 · Official channels / SmartBio<br/>Distribution · communication"]
+  SC --> GX
+  SC --> AT
+  GX --> ED
+  GX --> CA
+  AT --> CA
+  ED --> NB
+  CA --> SO
+  NB --> SO
+  SO -. feedback .-> SC
+```
+
+| Pillar | Role | Evidence and next boundary |
+| --- | --- | --- |
+| **01 · Systems Command** | Central governance and engineering evidence. Maps repositories, deployments, ownership, changes, approvals and assurance. | Staging foundation; current backup, restoration proof and independent review are required before any repository transfer. |
+| **02 · GXEON / LibreChat** | Governed engine for specialized assistants, tools, identity and customer-isolated workflows. | Runtime recovery, integration and access boundaries remain under validation. |
+| **03 · [Agent Atlas](https://github.com/xpex-systems-ai/AGENT-ATLAS-XPEX)** | Opportunity discovery and qualified distribution for agent services. | Audit snapshot: **168 catalogued platforms / 12 departments**. Catalogue entries do not equal active integrations or funded demand. |
+| **04 · Polo AI / [XPeX Academy](https://www.instagram.com/xpexacademy/)** | Education and vertical professional assistants, with a pilot-first approach before replication. | Pilot delivery and customer validation remain necessary; no adoption claims. |
+| **05 · [Wallet / Cash Engine](https://github.com/xpex-systems-ai/GXEON-Wallet-Command-Center)** | Product delivery, audit receipts, payment reconciliation and financial evidence. | Catalogue and laboratory work; commercial receipt reconciliation is still a gate. |
+| **06 · NeuralBeatX / Studio** | Creative assets, music, video and marketing workflows. | Existing creative assets; rights, commercial offers and delivery readiness require review. |
+| **07 · [Official channels / SmartBio](https://xpex-smartbio.onrender.com/)** | One public entry point for the company, portfolio, founder, Academy and communities. | SmartBio is publicly deployed; individual external channels are managed separately. |
+
+### Product spotlight — XPeX JSON Validate
+
+**JSON Validate is the first product capability in focus.** It is intended to support agents and software teams that need structured-data validation and verifiable results via APIs. The underlying validation, integrity checks, usage controls and receipt reconciliation are being developed and tested; it is not presented as a fully released commercial product.
+
+The intended commercial flow is:
+
+```text
+Discover demand (Agent Atlas)
+  → qualify and approve a bounded task (GXEON / Systems Command)
+  → validate structured data (JSON Validate)
+  → deliver evidence and reconcile the receipt (Cash Engine)
+  → independently review and record the outcome (Systems Command)
+```
+
+See the [public product engineering repository](https://github.com/xpex-systems-ai/GXEON-Wallet-Command-Center) and the [portfolio registry](docs/PORTFOLIO.md). The next commercial milestone is a completed, verified paid pilot, not an unverified revenue projection.
+
+### Execution roadmap — one gate at a time
+
+| Gate | Outcome |
+| --- | --- |
+| **1 · Organization foundation** | GitHub Free organization created, with public institutional profile and initial repository safety controls. |
+| **2 · Continuity** | Backup the current Systems Command source, prove restoration, verify access and complete independent review. |
+| **3 · Controlled consolidation** | Transfer only approved repositories after safeguards, and verify post-transfer CI and access controls. |
+| **4 · First paid pilot** | Qualify one real customer or agent-service demand; deliver JSON Validate or another approved pilot; verify the receipt and record the evidence. |
+| **5 · Repeat and grow** | Replicate tested workflows only after validation. Expand education, creative and other capabilities without opening unvalidated fronts. |
+
+**Português:** Somos uma empresa de sistemas de IA, agentes especializados e automações verificáveis. O Systems Command governa o ecossistema; GXEON executa; Atlas identifica oportunidades; JSON Validate é a primeira capacidade de produto em foco. A expansão depende de segurança, evidências, validação humana e entrega comprovada.
+
+---
+
 ## At a glance
+
+> Retained public registry baseline. These figures describe the existing evidence-backed registry, not a new live count of all XPeX repositories, integrations or revenue.
 
 | Verified company signal | Current evidence-backed state |
 | --- | ---: |
@@ -477,16 +552,16 @@ Already established:
 - automated governance structure validation;
 - product and agent registries beginning to consolidate.
 
-Next:
+Next, in the gated order described in the [execution roadmap](#execution-roadmap--one-gate-at-a-time):
 
-1. canonicalize 4–7 flagship products;
-2. harden production security;
-3. consolidate GXEON runtime;
-4. launch the public black/gold XPeX platform;
-5. launch the Trust Center;
-6. build repeatable enterprise use cases;
-7. expand model/provider orchestration through NEXARA;
-8. pursue partner, accelerator and funding opportunities with evidence-backed materials.
+1. verify continuity and independent review for Systems Command;
+2. consolidate approved products and harden production security;
+3. recover and validate the GXEON runtime and its isolation boundaries;
+4. validate a repeatable paid product or professional pilot and record settlement evidence;
+5. expand the Trust Center, NEXARA and remaining portfolio only after the applicable evidence gates;
+6. pursue partner, accelerator and funding opportunities with evidence-backed materials.
+
+The public institutional profile and SmartBio are already available. That does not establish commercial product readiness.
 
 ---
 
