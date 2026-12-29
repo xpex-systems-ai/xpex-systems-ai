@@ -1,4 +1,4 @@
-import { studioPage, studioProfiles } from './neuralbeatx.js';
+import { initNeuralBeatXLive, studioPage, studioProfiles } from './neuralbeatx.js';
 import { MODULES, ROLES, MORE_INTEGRATIONS, MORE_EVIDENCE, PLUGINS } from './data/media-directory.js';
 import { brandMark } from './brand.js';
 import { PLATFORMS, SYSTEMS, ACADEMY, TRUST, INTEGRATIONS, CONTACT_URL, agentShowcaseItems } from './data/showcase.js';
@@ -163,6 +163,7 @@ export function renderPublicSite(app) {
   switch(view){case 'neuralbeatx':content=neuralbeatxPage(params.get('profile'));break;case 'agents':content=agentsPage(params);break;case 'systems':content=pageIntro('ECOSSISTEMA / PORTFÓLIO','Sistemas que se conectam.<br/><em>Identidades que permanecem.</em>','Explore os sete sistemas do portfólio e confira arquitetura, acessos e evidências de cada um.')+systemsRail(false);break;case 'plugins':content=pluginsPage();break;case 'developers':content=developersPage();break;case 'radar':content=radarPage();break;case 'company':content=companyPage();break;case 'privacy':content=policyPage(true);break;case 'terms':content=policyPage(false);break;default:content=home();}
   app.innerHTML=`${publicHeader()}<main id="main-content" tabindex="-1" class="${view==='home'?'xp-home':'xp-shell xp-page'}">${content}</main>${publicFooter()}<div class="xp-toast" role="status" aria-live="polite"></div>`;
   initPublicNavigation();
+  initNeuralBeatXLive(app);
   initShowcase(app);
   initGX();initEnterpriseAgentAPI();
   document.querySelectorAll('[data-agent-filter]').forEach(button=>button.addEventListener('click',()=>{
