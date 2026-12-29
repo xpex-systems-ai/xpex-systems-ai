@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/xpex-systems-ai-hero.svg" alt="XPeX Systems AI — Intelligence that can operate and prove it" width="100%" />
+<img src="assets/xpex-systems-ai-banner-2026.png" alt="XPeX Systems AI — Intelligence that can operate and prove it" width="100%" />
 
 # XPeX Systems AI
 
