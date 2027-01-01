@@ -38,11 +38,32 @@ test('each identity has a distinct profile with honest media and learning status
   for (const [id, profile] of Object.entries(studioProfiles)) {
     assert.match(directory, new RegExp('profile=' + id));
     const html = studioPage(id);
-    assert.match(html, new RegExp('<h1>' + profile.name + '</h1>'));
+    assert.match(html, new RegExp('<h1(?: [^>]*)?>' + profile.name + '</h1>'));
     assert.match(html, /Personagem virtual criado com IA/);
     const image = await readFile(new URL('../public/media/neuralbeatx/' + id + '.webp', import.meta.url));
     assert.equal(image.toString('ascii',8,12),'WEBP');
-    if (profile.lesson) {
+    if (id === 's1') {
+      assert.match(html, /Coração de Aço/);
+      assert.match(html, /audição não comercial/);
+      assert.doesNotMatch(html, /<video|<audio|<iframe|Conversar sobre um projeto/);
+      const {s1Tracks,s1Playlist}=await import('../src/data/s1-release.js');
+      assert.equal(s1Tracks.length,15);
+      assert.equal(new Set(s1Tracks.map(t=>t.url)).size,15);
+      assert.equal(new Set(s1Tracks.map(t=>t.cover)).size,15);
+      assert.ok(html.includes(s1Playlist));
+      for (const t of s1Tracks) {
+        assert.match(t.url,/^https:\/\/suno\.com\/song\/[0-9a-f-]{36}$/);
+        assert.ok(html.includes(t.url));
+        assert.ok(html.includes(t.title));
+        assert.ok(html.includes(t.cover));
+        const bytes=await readFile(new URL('../public'+t.cover,import.meta.url));
+        assert.equal(bytes.toString('ascii',8,12),'WEBP');
+      }
+      for(const file of ['s1/album.webp','s1.webp']) {
+        const bytes=await readFile(new URL('../public/media/neuralbeatx/'+file,import.meta.url));
+        assert.equal(bytes.toString('ascii',8,12),'WEBP');
+      }
+    } else if (profile.lesson) {
       assert.match(html, /Revisão pedagógica pendente/);
       assert.doesNotMatch(html, /Vídeo em preparação|suno.com|<audio/);
       assert.match(html, /<video controls playsinline/);
